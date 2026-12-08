@@ -1,6 +1,6 @@
 # 💅 Studio Manager
 
-> Sistema completo de agendamento para profissionais de beleza — Cílios, Sobrancelhas e Depilação.
+> Sistema completo de agendamento para profissionais de beleza — agenda online, financeiro, clientes e pagamento misto. Next.js + TypeScript + Supabase.
 
 [![Deploy](https://img.shields.io/badge/deploy-Vercel-black?logo=vercel)](https://studio-manager-three.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org)
@@ -9,6 +9,17 @@
 
 🔗 **Acesse agora:** [studio-manager-three.vercel.app](https://studio-manager-three.vercel.app)  
 📦 **Repositório:** [github.com/supp3rdan/studio-manager](https://github.com/supp3rdan/studio-manager)
+
+## Demonstração
+
+🔗 **Versão online:** [studio-manager-three.vercel.app](https://studio-manager-three.vercel.app)
+
+| Dashboard | Agendamento |
+|---|---|
+| [PRINT PENDENTE: dashboard] | [PRINT PENDENTE: tela de agendamento] |
+
+<!-- Salve os prints em docs/screenshots/ e troque os marcadores acima por:
+![Dashboard](docs/screenshots/dashboard.png) e ![Agendamento](docs/screenshots/agendamento.png) -->
 
 ---
 
@@ -196,3 +207,7 @@ O projeto é implantado automaticamente na **Vercel** a partir da branch `main`:
 ---
 
 > Desenvolvido com ❤️ para profissionais de beleza autônomos.
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE).
