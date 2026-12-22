@@ -26,7 +26,8 @@ import {
   getAgendamentos, deleteAgendamento, updateAgendamento, avisarHorarioLiberado,
   getListaEsperaProfissional, removerDaListaEspera,
 } from "@/lib/queries/agendamentos";
-import { generateAgendamentosPDF } from "@/lib/pdf-report";
+import { baixarRelatorio } from "@/lib/pdf-report";
+import { ehTema } from "@/lib/temas";
 import { createClient } from "@/lib/supabase/client";
 import {
   formatCurrency, formatDateTime, formatDate, getStatusColor, getWhatsAppUrl, cn,
@@ -249,7 +250,21 @@ export default function AgendamentosPage() {
     if (filtered.length === 0) { toast.error("Nenhum agendamento para exportar."); return; }
     setIsGeneratingPDF(true);
     try {
-      await generateAgendamentosPDF(filtered, perfil?.profissao);
+      const tema = document.documentElement.dataset.tema;
+      const negocio = perfil?.nome_studio?.trim();
+      await baixarRelatorio({
+        agendamentos: filtered,
+        titulo: negocio || perfil?.nome || "Relatório",
+        profissional: negocio ? perfil?.nome : null,
+        profissao: perfil?.profissao,
+        filtro:
+          statusFilter === "all"
+            ? null
+            : statusFilter === FILTRO_AGUARDANDO
+              ? "Aguardando confirmação"
+              : statusFilter,
+        tema: ehTema(tema) ? tema : undefined,
+      });
       toast.success("Relatório gerado e baixado com sucesso!");
     } catch (err: any) {
       toast.error("Erro ao gerar relatório", { description: err?.message });

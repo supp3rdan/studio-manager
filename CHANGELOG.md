@@ -6,6 +6,17 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.17.4] — Dezembro 2026 — Relatório em PDF
+
+#### Alterado
+- O relatório leva o nome do negócio (ou do profissional) no lugar de "Studio Manager", inclusive no rodapé e no nome do arquivo, e usa as cores do visual escolhido.
+- Mostra o período, o filtro aplicado e o WhatsApp formatado; a coluna de observações some quando está vazia.
+
+#### Corrigido
+- Status aparecia escrito duas vezes; o símbolo do logo saía quebrado; da segunda página em diante o fundo ficava branco com letra branca.
+
+---
+
 ## [0.17.3] — Dezembro 2026 — Login e painel
 
 > Sem migration.
