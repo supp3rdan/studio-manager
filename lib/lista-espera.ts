@@ -10,6 +10,8 @@ import { montarEmailListaEspera, podeEnviarParaClientes, sendResendBatch } from 
 export function getSistemaClient() {
   return createClient(getSupabaseUrl(), getSupabaseAnonKey(), {
     auth: { persistSession: false },
+    // Sem isto o Next 14 guarda a resposta da RPC no Data Cache (dados velhos)
+    global: { fetch: (url, init) => fetch(url, { ...init, cache: "no-store" }) },
   });
 }
 

@@ -16,6 +16,7 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 #### Corrigido
 - No celular, a coluna de horas sumia ao rolar a semana para o lado; agora fica fixa.
+- **Horários livres desatualizados:** o Next guardava em cache as consultas ao Supabase em `/api/horarios-disponiveis` e nas RPCs de sistema (lista de espera e cron), podendo mostrar horário ocupado como livre. Agora usam `cache: "no-store"`.
 
 ---
 
