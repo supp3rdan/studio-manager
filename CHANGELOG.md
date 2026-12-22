@@ -6,6 +6,15 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.16.1] — Dezembro 2026 — Contas de teste fora da lista
+
+> **Requer a migration `016_contas_de_teste.sql`.** Não muda o código do app.
+
+#### Alterado
+- Contas marcadas na tabela `contas_teste` só aparecem na lista de profissionais para outras contas de teste.
+
+---
+
 ## [0.16.0] — Dezembro 2026 — Lista de profissionais
 
 > **Requer a migration `015_lista_de_profissionais.sql`.** Antes dela, a tela de busca continua só com o código.
