@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { notificarCancelamento } from "@/lib/email";
 import { rpcErrorResponse } from "@/lib/api-errors";
+import { getProfissionaisDoCliente } from "@/lib/profissionais-do-cliente";
 import { notificarListaEspera } from "@/lib/lista-espera";
 import { getManausDateString } from "@/lib/utils";
 
@@ -18,12 +19,6 @@ interface AgendamentoParaNotificar {
   local: string;
   clientes: Relacao<{ nome: string | null; whatsapp: string | null }>;
   servicos: Relacao<{ nome: string | null }>;
-  profissional: Relacao<{
-    nome: string | null;
-    nome_studio: string | null;
-    email: string | null;
-    whatsapp: string | null;
-  }>;
 }
 
 export async function POST(
@@ -53,8 +48,7 @@ export async function POST(
         `
         id, user_id, data_hora, local,
         clientes ( nome, whatsapp ),
-        servicos ( nome ),
-        profissional:perfis!agendamentos_user_id_fkey ( nome, nome_studio, email, whatsapp )
+        servicos ( nome )
       `
       )
       .eq("id", agendamentoId)
@@ -84,7 +78,7 @@ export async function POST(
 
       const cliente = primeiro(agBefore.clientes);
       const servico = primeiro(agBefore.servicos);
-      const prof = primeiro(agBefore.profissional);
+      const [prof] = await getProfissionaisDoCliente(supabase, [agBefore.user_id]);
 
       await notificarCancelamento({
         clienteNome: cliente?.nome || perfilCliente?.nome || "Cliente",

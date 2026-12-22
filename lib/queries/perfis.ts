@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { getProfissionaisDoCliente } from "@/lib/profissionais-do-cliente";
 import type { Perfil, Servico, Agendamento } from "@/types/database";
 
 export async function getPerfilAtual(): Promise<Perfil | null> {
@@ -88,14 +89,19 @@ export async function getProfissionalByCodigo(
   const supabase = createClient();
 
   const { data, error } = await supabase
+    .rpc("profissional_por_codigo", { p_codigo: codigo.trim() })
+    .maybeSingle();
+  if (!error) return (data as Perfil | null) ?? null;
+  if (error.code !== "PGRST202") throw error;
+
+  // Migration 017 pendente: consulta direta, como antes
+  const antigo = await supabase
     .from("perfis")
     .select("*")
     .eq("codigo_profissional", codigo.trim())
     .eq("tipo_usuario", "profissional")
-    .single();
-
-  if (error || !data) return null;
-  return data as Perfil;
+    .maybeSingle();
+  return (antigo.data as Perfil | null) ?? null;
 }
 
 export interface ProfissionalLista {
@@ -156,12 +162,9 @@ export async function getAgendamentosDoCliente(): Promise<Agendamento[]> {
   if (agendamentos.length === 0) return [];
 
   const userIds = Array.from(new Set(agendamentos.map((a) => a.user_id)));
-  const { data: perfisProfissionais } = await supabase
-    .from("perfis")
-    .select("id, nome, nome_studio, whatsapp, email, codigo_profissional")
-    .in("id", userIds);
+  const perfisProfissionais = await getProfissionaisDoCliente(supabase, userIds);
 
-  const perfisMap = new Map((perfisProfissionais ?? []).map((p) => [p.id, p]));
+  const perfisMap = new Map(perfisProfissionais.map((p) => [p.id, p]));
 
   return agendamentos.map((ag) => ({
     ...ag,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { notificarReagendamentoCliente } from "@/lib/email";
+import { getProfissionaisDoCliente } from "@/lib/profissionais-do-cliente";
 import { notificarListaEspera } from "@/lib/lista-espera";
 import { rpcErrorResponse, validationErrorResponse } from "@/lib/api-errors";
 import { getManausDateString } from "@/lib/utils";
@@ -17,15 +18,10 @@ function primeiro<T>(rel: Relacao<T>): T | null {
 
 interface AgendamentoDetalhe {
   id: string;
+  user_id: string;
   local: string;
   clientes: Relacao<{ nome: string | null; whatsapp: string | null }>;
   servicos: Relacao<{ nome: string | null }>;
-  profissional: Relacao<{
-    nome: string | null;
-    nome_studio: string | null;
-    email: string | null;
-    whatsapp: string | null;
-  }>;
 }
 
 /** Remarcação feita pela própria cliente (mínimo de 2h de antecedência). */
@@ -65,10 +61,9 @@ export async function POST(request: Request, { params }: { params: { id: string 
     const { data: ag } = await supabase
       .from("agendamentos")
       .select(
-        `id, local,
+        `id, user_id, local,
          clientes ( nome, whatsapp ),
-         servicos ( nome ),
-         profissional:perfis!agendamentos_user_id_fkey ( nome, nome_studio, email, whatsapp )`
+         servicos ( nome )`
       )
       .eq("id", idParse.data)
       .maybeSingle<AgendamentoDetalhe>();
@@ -81,7 +76,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
     if (ag) {
       const cliente = primeiro(ag.clientes);
-      const prof = primeiro(ag.profissional);
+      const [prof] = await getProfissionaisDoCliente(supabase, [ag.user_id]);
       await notificarReagendamentoCliente({
         clienteNome: cliente?.nome || perfilCliente?.nome || "Cliente",
         clienteEmail: perfilCliente?.email || user.email || null,

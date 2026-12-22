@@ -6,6 +6,25 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.17.2] — Dezembro 2026 — Proteção dos contatos
+
+> **Requer a migration `017_protege_contatos_dos_profissionais.sql`, executada DEPOIS deste deploy.**
+
+#### Segurança
+- A tabela `perfis` deixou de ser pública: antes, a chave do site permitia listar e-mail e WhatsApp de todos os profissionais. A página pública usa a RPC `profissional_por_codigo` (sem e-mail) e a área do cliente usa `profissionais_do_cliente`.
+
+#### Corrigido
+- Avisos de cancelamento e remarcação ao profissional dependiam de uma relação inexistente entre `agendamentos` e `perfis`.
+
+---
+
+## [0.17.1] — Dezembro 2026
+
+#### Corrigido
+- Atalhos do rodapé ficavam cobertos pela barra do navegador no celular.
+
+---
+
 ## [0.17.0] — Dezembro 2026 — Visual à escolha
 
 > Sem migration: a escolha fica em `user_metadata.tema`.
