@@ -9,6 +9,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, Calendar } from "lucide-react";
 import Link from "next/link";
+import { caminhoSeguro } from "@/lib/caminho-seguro";
 import { createClient } from "@/lib/supabase/client";
 
 const loginSchema = z.object({
@@ -21,7 +22,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 function LoginFormContent() {
   const [isLoading, setIsLoading] = useState(false);
   const searchParams = useSearchParams();
-  const nextUrl = searchParams.get("next") || searchParams.get("redirect");
+  const nextUrl = caminhoSeguro(searchParams.get("next") || searchParams.get("redirect"));
   const isAgendamentoFlow = searchParams.get("msg") === "agendar" || (nextUrl && nextUrl.includes("/p/"));
 
   const supabase = createClient();
@@ -53,7 +54,7 @@ function LoginFormContent() {
       }
 
       // Se houver URL de retorno (ex: página do profissional para agendar)
-      if (nextUrl && nextUrl.startsWith("/")) {
+      if (nextUrl) {
         toast.success("Login realizado com sucesso! ✨");
         window.location.href = nextUrl;
         return;

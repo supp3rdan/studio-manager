@@ -16,6 +16,7 @@ import {
   Calendar,
 } from "lucide-react";
 import Link from "next/link";
+import { caminhoSeguro } from "@/lib/caminho-seguro";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { PROFISSOES, getProfissao } from "@/lib/profissoes";
@@ -56,7 +57,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 
 function RegisterFormContent() {
   const searchParams = useSearchParams();
-  const nextUrl = searchParams.get("next") || searchParams.get("redirect");
+  const nextUrl = caminhoSeguro(searchParams.get("next") || searchParams.get("redirect"));
   const isAgendamentoFlow = searchParams.get("msg") === "agendar" || (nextUrl && nextUrl.includes("/p/"));
   const defaultTipo = searchParams.get("tipo") === "profissional" ? "profissional" : "cliente";
 

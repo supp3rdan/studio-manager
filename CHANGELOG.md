@@ -6,6 +6,20 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.17.3] — Dezembro 2026 — Login e painel
+
+> Sem migration.
+
+#### Segurança
+- `?next=` no login, no cadastro, no middleware e no `/api/auth/callback` só aceita caminhos do próprio site (`lib/caminho-seguro.ts`).
+
+#### Corrigido
+- Gráfico de faturamento repetia e pulava meses nos dias 29 a 31, e jogava atendimentos da noite do último dia para o mês seguinte.
+- Horários que o profissional marcou como cliente de outro entravam na agenda e no faturamento dele.
+- Falha ao carregar o painel aparecia como R$ 0,00; agora mostra o erro.
+
+---
+
 ## [0.17.2] — Dezembro 2026 — Proteção dos contatos
 
 > **Requer a migration `017_protege_contatos_dos_profissionais.sql`, executada DEPOIS deste deploy.**

@@ -1,3 +1,4 @@
+import { caminhoSeguro } from "@/lib/caminho-seguro";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/url";
@@ -75,7 +76,7 @@ export async function middleware(request: NextRequest) {
   // Redirect authenticated users away from auth pages
   if (user && isAuthPage) {
     const next = request.nextUrl.searchParams.get("next");
-    const destino = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+    const destino = caminhoSeguro(next) ?? "/dashboard";
     return NextResponse.redirect(new URL(destino, request.url));
   }
 

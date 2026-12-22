@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { caminhoSeguro } from "@/lib/caminho-seguro";
 import { createClient } from "@/lib/supabase/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 
@@ -7,7 +8,7 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const next = searchParams.get("next") ?? "/email-confirmado";
+  const next = caminhoSeguro(searchParams.get("next")) ?? "/email-confirmado";
 
   const supabase = await createClient();
 
