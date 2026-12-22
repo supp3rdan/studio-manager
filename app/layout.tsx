@@ -11,7 +11,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Studio Manager",
-  description: "Gestão profissional para seu estúdio de beleza",
+  description: "Agenda e gestão para profissionais autônomos",
   applicationName: "Studio Manager",
   manifest: "/manifest.json",
   appleWebApp: {

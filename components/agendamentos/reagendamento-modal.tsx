@@ -104,7 +104,7 @@ export function ReagendamentoModal({
         });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(json.error || "Erro ao remarcar");
-        toast.success("Horário remarcado! O studio foi avisado.");
+        toast.success("Horário remarcado! O profissional foi avisado.");
       } else {
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();

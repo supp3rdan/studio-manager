@@ -83,10 +83,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <div className="space-y-4 max-w-2xl mx-auto">
           <h1 className="text-3xl sm:text-5xl font-black text-foreground tracking-tight leading-tight">
             Agende seu horário com seu{" "}
-            <span className="text-[#C9A84C]">profissional de beleza</span>
+            <span className="text-[#C9A84C]">profissional</span>
           </h1>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Seja para cílios, sobrancelhas ou estética — digite o código de 4 números fornecido pelo seu estúdio para visualizar procedimentos e marcar seu horário online.
+            Massagem, barbearia, cabelo, unhas, cílios e muito mais — digite o código de 4 números do seu profissional para ver os serviços e marcar seu horário online.
           </p>
         </div>
 
@@ -132,7 +132,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <Scissors className="w-5 h-5 text-[#C9A84C]" />
             <h3 className="font-semibold text-sm text-foreground">Catálogo Atualizado</h3>
             <p className="text-xs text-muted-foreground">
-              Veja procedimentos, valores e promoções em tempo real.
+              Veja serviços, valores e promoções em tempo real.
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-surface/60 border border-border/80 text-left space-y-2">
@@ -154,7 +154,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-border bg-surface/40 py-6 text-center text-xs text-muted-foreground">
-        <p>Studio Manager · Gestão Profissional para Estúdios de Beleza & Clientes</p>
+        <p>Studio Manager · Agenda para profissionais e clientes</p>
       </footer>
     </div>
   );

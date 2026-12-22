@@ -37,6 +37,9 @@ import {
   getStatusColor,
   cn,
 } from "@/lib/utils";
+import { FichaCliente } from "@/components/clientes/ficha-cliente";
+import { getProfissao, rotuloLocal } from "@/lib/profissoes";
+import { usePerfil } from "@/lib/use-perfil";
 import type { Cliente, Agendamento } from "@/types/database";
 
 export default function ClienteDetailPage() {
@@ -44,6 +47,8 @@ export default function ClienteDetailPage() {
   const router = useRouter();
   const clienteId = params.id as string;
 
+  const perfil = usePerfil();
+  const tipoFicha = getProfissao(perfil?.profissao).ficha;
   const [cliente, setCliente] = useState<Cliente | null>(null);
   const [atendimentos, setAtendimentos] = useState<Agendamento[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -168,6 +173,7 @@ export default function ClienteDetailPage() {
 
         {/* Appointment History */}
         <div className="md:col-span-2 space-y-4">
+          {tipoFicha && <FichaCliente clienteId={cliente.id} tipo={tipoFicha} />}
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
               <Calendar className="w-5 h-5 text-[#C9A84C]" />
@@ -217,7 +223,7 @@ export default function ClienteDetailPage() {
                         {ag.forma_pagamento ?? "—"}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
-                        {ag.local}
+                        {rotuloLocal(ag.local, perfil?.profissao)}
                       </TableCell>
                       <TableCell>
                         <span

@@ -41,14 +41,8 @@ import {
   cn,
 } from "@/lib/utils";
 import { AgendamentoModal } from "@/components/publico/agendamento-modal";
-import type { Perfil, Servico, CategoriaServico } from "@/types/database";
-
-const CATEGORIAS: ("Todos" | CategoriaServico)[] = [
-  "Todos",
-  "Cílios",
-  "Sobrancelhas",
-  "Depilação",
-];
+import { categoriasDoPerfil, nomeProfissao } from "@/lib/profissoes";
+import type { Perfil, Servico } from "@/types/database";
 
 function PaginaPublicaContent() {
   const params = useParams();
@@ -59,7 +53,7 @@ function PaginaPublicaContent() {
 
   const [profissional, setProfissional] = useState<Perfil | null>(null);
   const [servicos, setServicos] = useState<Servico[]>([]);
-  const [categoriaAtiva, setCategoriaAtiva] = useState<"Todos" | CategoriaServico>("Todos");
+  const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const [selectedServico, setSelectedServico] = useState<Servico | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -113,8 +107,15 @@ function PaginaPublicaContent() {
     }
   }, [currentUser, servicoIdUrl, servicos, modalOpen]);
 
+  // Só categorias com serviço, na ordem que o profissional definiu
+  const categoriasUsadas = servicos.map((s) => s.categoria);
+  const categorias = categoriasDoPerfil(profissional, categoriasUsadas).filter((c) =>
+    categoriasUsadas.includes(c)
+  );
+  const profissao = nomeProfissao(profissional);
+
   const servicosFiltrados = servicos.filter(
-    (s) => categoriaAtiva === "Todos" || s.categoria === categoriaAtiva
+    (s) => categoriaAtiva === null || s.categoria === categoriaAtiva
   );
 
   const handleOpenAgendamento = (s: Servico) => {
@@ -257,6 +258,7 @@ function PaginaPublicaContent() {
                   </span>
                 </div>
 
+                {profissao && <p className="text-sm font-medium text-[#C9A84C]">{profissao}</p>}
                 {profissional.nome_studio && (
                   <p className="text-sm text-muted-foreground">
                     Profissional: <span className="text-foreground">{profissional.nome}</span>
@@ -267,7 +269,7 @@ function PaginaPublicaContent() {
                   <span className="inline-flex items-center gap-1 font-mono font-bold text-[#C9A84C] bg-[#C9A84C]/10 px-2.5 py-0.5 rounded-md border border-[#C9A84C]/20">
                     #{profissional.codigo_profissional}
                   </span>
-                  <span>{servicos.length} procedimentos cadastrados</span>
+                  <span>{servicos.length} {servicos.length === 1 ? "serviço cadastrado" : "serviços cadastrados"}</span>
                 </div>
               </div>
             </div>
@@ -291,17 +293,17 @@ function PaginaPublicaContent() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-foreground">
-              Catálogo de Procedimentos
+              Catálogo de Serviços
             </h2>
             <span className="text-xs text-muted-foreground">
-              {servicosFiltrados.length} disponível{servicosFiltrados.length !== 1 ? "is" : ""}
+              {servicosFiltrados.length} {servicosFiltrados.length !== 1 ? "disponíveis" : "disponível"}
             </span>
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {CATEGORIAS.map((cat) => (
+            {[null, ...categorias].map((cat) => (
               <button
-                key={cat}
+                key={cat ?? ""}
                 onClick={() => setCategoriaAtiva(cat)}
                 className={cn(
                   "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-150 border",
@@ -310,7 +312,7 @@ function PaginaPublicaContent() {
                     : "bg-surface border-border text-muted-foreground hover:text-foreground hover:bg-white/5"
                 )}
               >
-                {cat}
+                {cat ?? "Todos"}
               </button>
             ))}
           </div>
@@ -319,7 +321,7 @@ function PaginaPublicaContent() {
           {servicosFiltrados.length === 0 ? (
             <div className="p-12 text-center rounded-2xl border border-border bg-surface text-muted-foreground">
               <Calendar className="w-10 h-10 mx-auto mb-2 opacity-30" />
-              Nenhum procedimento encontrado nesta categoria.
+              Nenhum serviço encontrado nesta categoria.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -418,7 +420,7 @@ function PaginaPublicaContent() {
           {pendingServico && (
             <div className="p-3.5 rounded-xl bg-surface border border-border my-2">
               <span className="text-[10px] font-semibold text-muted-foreground uppercase">
-                Procedimento selecionado
+                Serviço selecionado
               </span>
               <p className="text-sm font-semibold text-foreground mt-0.5">
                 {pendingServico.nome}

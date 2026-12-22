@@ -90,7 +90,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
         profissionalEmail: prof?.email || null,
         profissionalWhatsapp: prof?.whatsapp || null,
         nomeStudio: prof?.nome_studio || null,
-        servicoNome: primeiro(ag.servicos)?.nome || "Procedimento",
+        servicoNome: primeiro(ag.servicos)?.nome || "Serviço",
         dataHoraAnterior: rpcResult.data_hora_anterior,
         novaDataHora,
         local: ag.local,

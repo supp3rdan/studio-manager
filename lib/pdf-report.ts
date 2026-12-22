@@ -1,3 +1,4 @@
+import { rotuloLocal } from "@/lib/profissoes";
 import type { Agendamento } from "@/types/database";
 import { formatDate, formatDateTime, getManausDateString } from "@/lib/utils";
 
@@ -23,7 +24,8 @@ function dateOnly(iso: string | null | undefined): string {
 }
 
 export async function generateAgendamentosPDF(
-  agendamentos: Agendamento[]
+  agendamentos: Agendamento[],
+  profissao?: string | null
 ): Promise<void> {
   // Dynamic import to avoid SSR issues
   const jsPDFModule = await import("jspdf");
@@ -159,7 +161,7 @@ export async function generateAgendamentosPDF(
     brl(a.valor_final),
     a.forma_pagamento ?? "—",
     a.status,
-    a.local,
+    rotuloLocal(a.local, profissao),
     a.observacoes ?? "—",
   ]);
 

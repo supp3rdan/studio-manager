@@ -38,6 +38,22 @@ export async function createServico(
   return data;
 }
 
+/** Cadastro em lote (tudo ou nada). */
+export async function createServicos(
+  payloads: Omit<Servico, "id" | "user_id" | "criado_em" | "atualizado_em">[]
+): Promise<void> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Não autenticado");
+
+  const { error } = await supabase
+    .from("servicos")
+    .insert(payloads.map((p) => ({ ...p, user_id: user.id })));
+  if (error) throw error;
+}
+
 export async function updateServico(
   id: string,
   payload: Partial<Omit<Servico, "id" | "user_id" | "criado_em" | "atualizado_em">>

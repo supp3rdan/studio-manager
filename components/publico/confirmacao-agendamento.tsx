@@ -6,6 +6,7 @@ import { CalendarCheck, CalendarClock, CheckCircle2, Loader2, MapPin, Phone, XCi
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { rotuloLocalNeutro } from "@/lib/profissoes";
 import { cn, formatDateTime, getStatusColor, getWhatsAppUrl } from "@/lib/utils";
 
 export interface AgendamentoPublico {
@@ -46,7 +47,7 @@ export function ConfirmacaoAgendamento({
         <XCircle className="w-10 h-10 mx-auto text-destructive" />
         <h1 className="text-lg font-semibold">Link inválido ou expirado</h1>
         <p className="text-sm text-muted-foreground">
-          Não encontramos este agendamento. Fale com o studio pelo WhatsApp.
+          Não encontramos este agendamento. Fale com o profissional pelo WhatsApp.
         </p>
       </div>
     );
@@ -81,7 +82,7 @@ export function ConfirmacaoAgendamento({
 
       <div className="rounded-xl border border-border bg-background p-4 space-y-2 text-sm">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-semibold text-[#C9A84C]">{agendamento.servico_nome ?? "Procedimento"}</span>
+          <span className="font-semibold text-[#C9A84C]">{agendamento.servico_nome ?? "Serviço"}</span>
           <span className={cn("text-xs px-2 py-0.5 rounded-full border", getStatusColor(status))}>{status}</span>
         </div>
         <p className="flex items-center gap-2 text-foreground">
@@ -90,7 +91,7 @@ export function ConfirmacaoAgendamento({
         </p>
         <p className="flex items-center gap-2 text-muted-foreground">
           <MapPin className="w-4 h-4" />
-          {agendamento.local}
+          {rotuloLocalNeutro(agendamento.local)}
         </p>
       </div>
 
@@ -124,7 +125,7 @@ export function ConfirmacaoAgendamento({
         ) : (
           ["Agendado", "Confirmado"].includes(status) && (
             <p className="text-xs text-center text-muted-foreground">
-              Para remarcar com menos de 2 horas de antecedência, fale com o studio.
+              Para remarcar com menos de 2 horas de antecedência, fale com o profissional.
             </p>
           )
         )}

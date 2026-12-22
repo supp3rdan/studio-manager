@@ -25,18 +25,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createServico, updateServico } from "@/lib/queries/servicos";
-import type { Servico, CategoriaServico, TipoServico } from "@/types/database";
-
-/** Duração padrão por categoria */
-function duracaoPorCategoria(categoria: string): number {
-  if (categoria === "Cílios" || categoria === "Depilação") return 60;
-  return 30; // Sobrancelhas e demais
-}
+import { duracaoSugerida, getProfissao } from "@/lib/profissoes";
+import type { Servico } from "@/types/database";
 
 const schema = z
   .object({
     nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
-    categoria: z.enum(["Cílios", "Sobrancelhas", "Depilação"] as const),
+    categoria: z.string().min(1, "Escolha uma categoria"),
     preco_base: z.number().min(0, "Preço deve ser positivo"),
     preco_promocional: z.number().min(0).nullable().optional(),
     promocao_ativa: z.boolean(),
@@ -62,9 +57,12 @@ interface ServicoFormProps {
   open: boolean;
   onClose: () => void;
   servico?: Servico | null;
+  categorias: string[];
+  profissao?: string | null;
 }
 
-export function ServicoForm({ open, onClose, servico }: ServicoFormProps) {
+export function ServicoForm({ open, onClose, servico, categorias, profissao }: ServicoFormProps) {
+  const primeiraCategoria = categorias[0] ?? "";
   const isEditing = !!servico;
 
   const {
@@ -79,11 +77,11 @@ export function ServicoForm({ open, onClose, servico }: ServicoFormProps) {
     resolver: zodResolver(schema),
     defaultValues: {
       nome: "",
-      categoria: "Cílios",
+      categoria: "",
       preco_base: 0,
       preco_promocional: null,
       promocao_ativa: false,
-      duracao_minutos: 60, // Cílios é o default inicial
+      duracao_minutos: 60,
       tipo: "Tabela Padrão",
       ativo: true,
     },
@@ -95,26 +93,26 @@ export function ServicoForm({ open, onClose, servico }: ServicoFormProps) {
   // Preenche o form ao abrir/editar
   useEffect(() => {
     if (open) {
-      const categoriaDefault = servico?.categoria ?? "Cílios";
+      const categoriaDefault = servico?.categoria ?? primeiraCategoria;
       reset({
         nome: servico?.nome ?? "",
         categoria: categoriaDefault,
         preco_base: servico?.preco_base ?? 0,
         preco_promocional: servico?.preco_promocional ?? null,
         promocao_ativa: servico?.promocao_ativa ?? false,
-        duracao_minutos: servico?.duracao_minutos ?? duracaoPorCategoria(categoriaDefault),
+        duracao_minutos: servico?.duracao_minutos ?? duracaoSugerida(categoriaDefault, profissao),
         tipo: servico?.tipo ?? "Tabela Padrão",
         ativo: servico?.ativo ?? true,
       });
     }
-  }, [open, servico, reset]);
+  }, [open, servico, reset, primeiraCategoria, profissao]);
 
   // Ao mudar categoria em serviço NOVO, ajusta duração automaticamente
   useEffect(() => {
-    if (!isEditing) {
-      setValue("duracao_minutos", duracaoPorCategoria(watchCategoria));
+    if (!isEditing && watchCategoria) {
+      setValue("duracao_minutos", duracaoSugerida(watchCategoria, profissao));
     }
-  }, [watchCategoria, isEditing, setValue]);
+  }, [watchCategoria, isEditing, setValue, profissao]);
 
   const onSubmit = async (data: FormData) => {
     try {
@@ -142,7 +140,7 @@ export function ServicoForm({ open, onClose, servico }: ServicoFormProps) {
         <DialogHeader>
           <DialogTitle>{isEditing ? "Editar Serviço" : "Novo Serviço"}</DialogTitle>
           <DialogDescription>
-            {isEditing ? "Atualize os dados do serviço." : "Preencha os dados do novo procedimento."}
+            {isEditing ? "Atualize os dados do serviço." : "Preencha os dados do novo serviço."}
           </DialogDescription>
         </DialogHeader>
 
@@ -150,7 +148,7 @@ export function ServicoForm({ open, onClose, servico }: ServicoFormProps) {
           {/* Nome */}
           <div className="space-y-1.5">
             <Label htmlFor="nome">Nome do Serviço *</Label>
-            <Input id="nome" placeholder="Ex: Volume Russo" {...register("nome")} />
+            <Input id="nome" placeholder={`Ex: ${getProfissao(profissao).exemploServico}`} {...register("nome")} />
             {errors.nome && <p className="text-xs text-destructive">{errors.nome.message}</p>}
           </div>
 
@@ -167,9 +165,9 @@ export function ServicoForm({ open, onClose, servico }: ServicoFormProps) {
                       <SelectValue placeholder="Categoria" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Cílios">Cílios</SelectItem>
-                      <SelectItem value="Sobrancelhas">Sobrancelhas</SelectItem>
-                      <SelectItem value="Depilação">Depilação</SelectItem>
+                      {categorias.map((c) => (
+                        <SelectItem key={c} value={c}>{c}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}

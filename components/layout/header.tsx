@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { User } from "@supabase/supabase-js";
 import {
@@ -16,9 +16,8 @@ import {
 import Link from "next/link";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { getPerfilAtual } from "@/lib/queries/perfis";
+import { publicarPerfil, usePerfil } from "@/lib/use-perfil";
 import { PerfilModal } from "@/components/perfil/perfil-modal";
-import type { Perfil } from "@/types/database";
 
 const routeLabels: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -39,13 +38,9 @@ export function Header({ user, onMenuClick }: HeaderProps) {
   const router = useRouter();
   const supabase = createClient();
 
-  const [perfil, setPerfil] = useState<Perfil | null>(null);
+  const perfil = usePerfil();
   const [modalOpen, setModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    getPerfilAtual().then(setPerfil).catch(() => {});
-  }, []);
 
   const pageTitle =
     Object.entries(routeLabels).find(([path]) =>
@@ -177,7 +172,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         perfil={perfil}
-        onUpdated={(updated) => setPerfil(updated)}
+        onUpdated={publicarPerfil}
       />
     </>
   );

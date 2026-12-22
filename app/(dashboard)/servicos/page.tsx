@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Plus,
   Pencil,
@@ -30,6 +30,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { CategoriasModal } from "@/components/servicos/categorias-modal";
+import { ModelosModal } from "@/components/servicos/modelos-modal";
+import { categoriasDoPerfil, getProfissao, suportaProfissoes } from "@/lib/profissoes";
+import { usePerfil } from "@/lib/use-perfil";
 import { ServicoForm } from "@/components/servicos/servico-form";
 import { IndisponibilidadeModal } from "@/components/servicos/indisponibilidade-modal";
 import { ExpedienteConfig } from "@/components/servicos/expediente-config";
@@ -45,15 +49,17 @@ import {
   deleteIndisponibilidade,
 } from "@/lib/queries/indisponibilidades";
 import { formatCurrency, getCategoriaColor, cn, formatDate, formatTime } from "@/lib/utils";
-import type { Servico, CategoriaServico, Indisponibilidade } from "@/types/database";
+import type { Servico, Indisponibilidade } from "@/types/database";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-const categorias: CategoriaServico[] = ["Cílios", "Sobrancelhas", "Depilação"];
 const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export default function ServicosPage() {
+  const perfil = usePerfil();
   const [servicos, setServicos] = useState<Servico[]>([]);
+  const [categoriasOpen, setCategoriasOpen] = useState(false);
+  const [modelosOpen, setModelosOpen] = useState(false);
   const [indisponibilidades, setIndisponibilidades] = useState<Indisponibilidade[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
@@ -157,6 +163,13 @@ export default function ServicosPage() {
     }
   };
 
+  const categorias = useMemo(
+    () => categoriasDoPerfil(perfil, servicos.map((s) => s.categoria)),
+    [perfil, servicos]
+  );
+  const podePersonalizar = suportaProfissoes(perfil);
+  const temModelos = podePersonalizar && getProfissao(perfil?.profissao).modelos.length > 0;
+
   const temPromocaoAtiva = servicos.some((s) => s.promocao_ativa);
   const temPrecoPromocional = servicos.some((s) => s.preco_promocional != null);
 
@@ -167,7 +180,7 @@ export default function ServicosPage() {
         <div>
           <h2 className="text-2xl font-bold text-foreground">Serviços</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Catálogo de procedimentos, disponibilidade e promoções
+            Catálogo de serviços, disponibilidade e promoções
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -179,6 +192,18 @@ export default function ServicosPage() {
             <CalendarOff className="w-4 h-4" />
             Bloquear Horário
           </Button>
+          {podePersonalizar && (
+            <Button variant="outline" onClick={() => setCategoriasOpen(true)} className="gap-2">
+              <Tag className="w-4 h-4" />
+              Categorias
+            </Button>
+          )}
+          {temModelos && (
+            <Button variant="outline" onClick={() => setModelosOpen(true)} className="gap-2">
+              <Sparkles className="w-4 h-4" />
+              Modelos
+            </Button>
+          )}
           <Button onClick={() => setFormOpen(true)} className="gap-2">
             <Plus className="w-4 h-4" />
             Novo Serviço
@@ -449,7 +474,17 @@ export default function ServicosPage() {
             <div className="text-center py-16 text-muted-foreground">
               <Sparkles className="w-10 h-10 mx-auto mb-3 opacity-30" />
               <p>Nenhum serviço cadastrado ainda.</p>
-              <p className="text-sm mt-1">Comece adicionando os procedimentos do seu estúdio.</p>
+              <p className="text-sm mt-1">
+                {temModelos
+                  ? "Comece pelos modelos da sua profissão: é só marcar e pôr o preço."
+                  : "Comece adicionando os serviços que você oferece."}
+              </p>
+              {temModelos && (
+                <Button onClick={() => setModelosOpen(true)} className="mt-4 gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  Usar modelos prontos
+                </Button>
+              )}
             </div>
           )}
         </>
@@ -488,7 +523,7 @@ export default function ServicosPage() {
             <div className="text-center py-12 text-muted-foreground border border-dashed border-border rounded-xl">
               <CalendarOff className="w-10 h-10 mx-auto mb-3 opacity-30" />
               <p className="text-sm">Nenhum bloqueio cadastrado.</p>
-              <p className="text-xs mt-1">Suas clientes podem agendar qualquer horário livre dentro do seu expediente.</p>
+              <p className="text-xs mt-1">Seus clientes podem agendar qualquer horário livre dentro do seu expediente.</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -568,7 +603,31 @@ export default function ServicosPage() {
       )}
 
       {/* Modals */}
-      <ServicoForm open={formOpen} onClose={handleFormClose} servico={editingServico} />
+      <ServicoForm
+        open={formOpen}
+        onClose={handleFormClose}
+        servico={editingServico}
+        categorias={categorias}
+        profissao={perfil?.profissao}
+      />
+      {perfil && podePersonalizar && (
+        <>
+          <CategoriasModal
+            open={categoriasOpen}
+            onClose={() => setCategoriasOpen(false)}
+            perfil={perfil}
+            servicos={servicos}
+            onRenomeada={load}
+          />
+          <ModelosModal
+            open={modelosOpen}
+            onClose={() => setModelosOpen(false)}
+            perfil={perfil}
+            servicos={servicos}
+            onCriados={load}
+          />
+        </>
+      )}
       <IndisponibilidadeModal
         open={bloqueioOpen}
         onClose={() => { setBloqueioOpen(false); load(); }}

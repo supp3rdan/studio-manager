@@ -6,6 +6,22 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.15.0] — Dezembro 2026 — Várias profissões
+
+> **Requer a migration `014_multiprofissoes_e_ficha_cliente.sql`.** O app continua funcionando antes dela, só que sem as novidades.
+
+#### Adicionado
+- **Profissão no cadastro e no perfil:** massoterapeuta, barbeiro, cabeleireiro, manicure, cílios e sobrancelhas, esteticista, podólogo, maquiador, tatuador, personal trainer ou outra (texto livre). Catálogo em `lib/profissoes.ts`. Cadastros antigos ficam como estavam.
+- **Categorias livres:** cada profissional adiciona, renomeia ou remove as suas em Serviços → Categorias. `servicos.categoria` passou de ENUM para TEXT.
+- **Modelos de serviços** por profissão, com duração sugerida, para cadastrar vários de uma vez.
+- **Massoterapia:** 15 minutos de intervalo entre sessões para novos cadastros e ficha do cliente (regiões, pressão, pontos de atenção, alergias, medicamentos e anotações), com aviso ao agendar. A ficha exige autorização do cliente e só o profissional dono a acessa (RLS). Esteticista e podólogo têm uma versão básica.
+- **Endereço** no agendamento público quando o atendimento é a domicílio.
+
+#### Alterado
+- Textos que falavam só de estúdio de beleza agora servem para qualquer profissão; o nome do local acompanha a profissão.
+
+---
+
 ## [0.14.0] — Dezembro 2026 — Calendário por dia e faixa de horas
 
 > Sem migration: não é preciso executar nada no Supabase.

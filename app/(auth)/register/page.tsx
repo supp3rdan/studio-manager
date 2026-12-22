@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { PROFISSOES, getProfissao } from "@/lib/profissoes";
 
 const registerSchema = z
   .object({
@@ -25,6 +26,8 @@ const registerSchema = z
     nome: z.string().min(2, "Informe seu nome completo"),
     whatsapp: z.string().min(10, "Informe um WhatsApp válido com DDD"),
     nome_studio: z.string().optional(),
+    profissao: z.string().optional(),
+    profissao_personalizada: z.string().max(60, "Use até 60 caracteres").optional(),
     email: z.string().email("E-mail inválido"),
     password: z
       .string()
@@ -36,7 +39,18 @@ const registerSchema = z
   .refine((d) => d.password === d.confirmPassword, {
     message: "As senhas não coincidem",
     path: ["confirmPassword"],
-  });
+  })
+  .refine((d) => d.tipo_usuario !== "profissional" || !!d.profissao, {
+    message: "Escolha sua profissão",
+    path: ["profissao"],
+  })
+  .refine(
+    (d) =>
+      d.tipo_usuario !== "profissional" ||
+      d.profissao !== "outro" ||
+      !!d.profissao_personalizada?.trim(),
+    { message: "Informe sua profissão", path: ["profissao_personalizada"] }
+  );
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
@@ -55,6 +69,7 @@ function RegisterFormContent() {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
@@ -63,6 +78,8 @@ function RegisterFormContent() {
       nome: "",
       whatsapp: "",
       nome_studio: "",
+      profissao: "",
+      profissao_personalizada: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -72,6 +89,9 @@ function RegisterFormContent() {
   useEffect(() => {
     setValue("tipo_usuario", tipoUsuario);
   }, [tipoUsuario, setValue]);
+
+  const profissaoEscolhida = watch("profissao");
+  const profissao = getProfissao(profissaoEscolhida || "outro");
 
   const handleTipoChange = (tipo: "profissional" | "cliente") => {
     setTipoUsuario(tipo);
@@ -99,6 +119,11 @@ function RegisterFormContent() {
               data.tipo_usuario === "profissional"
                 ? data.nome_studio?.trim() || null
                 : null,
+            ...(data.tipo_usuario === "profissional" && {
+              profissao: data.profissao,
+              profissao_personalizada:
+                data.profissao === "outro" ? data.profissao_personalizada?.trim() : null,
+            }),
           },
         },
       });
@@ -238,7 +263,7 @@ function RegisterFormContent() {
                     />
                     <span className="font-semibold text-sm">Sou Profissional</span>
                     <span className="text-[11px] text-muted-foreground mt-0.5">
-                      Gerenciar estúdio
+                      Gerenciar minha agenda
                     </span>
                   </button>
                 </div>
@@ -288,14 +313,48 @@ function RegisterFormContent() {
                 )}
               </div>
 
-              {/* Nome do Studio (apenas se profissional) */}
+              {/* Profissão e nome do negócio (apenas se profissional) */}
+              {tipoUsuario === "profissional" && (
+                <div>
+                  <label htmlFor="profissao" className="block text-sm font-medium text-foreground mb-1">
+                    Sua profissão *
+                  </label>
+                  <select
+                    id="profissao"
+                    {...register("profissao")}
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                  >
+                    <option value="" disabled>Escolha...</option>
+                    {PROFISSOES.map((p) => (
+                      <option key={p.id} value={p.id}>{p.nome}</option>
+                    ))}
+                  </select>
+                  {errors.profissao && (
+                    <p className="mt-1 text-xs text-destructive">{errors.profissao.message}</p>
+                  )}
+                  {profissaoEscolhida === "outro" && (
+                    <input
+                      type="text"
+                      aria-label="Qual é a sua profissão?"
+                      placeholder="Qual é a sua profissão?"
+                      maxLength={60}
+                      {...register("profissao_personalizada")}
+                      className="mt-2 w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    />
+                  )}
+                  {profissaoEscolhida === "outro" && errors.profissao_personalizada && (
+                    <p className="mt-1 text-xs text-destructive">{errors.profissao_personalizada.message}</p>
+                  )}
+                  <p className="mt-1 text-xs text-muted-foreground">Você pode mudar depois.</p>
+                </div>
+              )}
               {tipoUsuario === "profissional" && (
                 <div className="animate-in fade-in duration-200">
                   <label
                     htmlFor="nome_studio"
                     className="block text-sm font-medium text-foreground mb-1"
                   >
-                    Nome do Studio{" "}
+                    {profissao.rotuloNegocio}{" "}
                     <span className="text-xs text-muted-foreground font-normal">
                       (opcional)
                     </span>
@@ -303,7 +362,7 @@ function RegisterFormContent() {
                   <input
                     id="nome_studio"
                     type="text"
-                    placeholder="Ex: Studio Bella Estética"
+                    placeholder={`Ex: ${profissao.exemploNegocio}`}
                     {...register("nome_studio")}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
                   />

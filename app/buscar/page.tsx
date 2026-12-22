@@ -90,7 +90,7 @@ export default function BuscarProfissionalPage() {
             Buscar Profissional
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Digite o código de 4 números fornecido pelo seu estúdio
+            Digite o código de 4 números fornecido pelo seu profissional
           </p>
         </div>
 
@@ -133,7 +133,7 @@ export default function BuscarProfissionalPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Localizando estúdio...
+                  Localizando profissional...
                 </>
               ) : (
                 <>

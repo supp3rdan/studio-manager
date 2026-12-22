@@ -122,11 +122,25 @@ export function getStatusColor(status: string): string {
   return colors[status] ?? "text-muted-foreground bg-muted border-border";
 }
 
+const CORES_CATEGORIA = [
+  "text-teal-400 bg-teal-400/10 border-teal-400/20",
+  "text-sky-400 bg-sky-400/10 border-sky-400/20",
+  "text-amber-400 bg-amber-400/10 border-amber-400/20",
+  "text-lime-400 bg-lime-400/10 border-lime-400/20",
+  "text-violet-400 bg-violet-400/10 border-violet-400/20",
+  "text-rose-400 bg-rose-400/10 border-rose-400/20",
+  "text-cyan-400 bg-cyan-400/10 border-cyan-400/20",
+];
+
 export function getCategoriaColor(categoria: string): string {
   const colors: Record<string, string> = {
     Cílios: "text-purple-400 bg-purple-400/10 border-purple-400/20",
     Sobrancelhas: "text-pink-400 bg-pink-400/10 border-pink-400/20",
     Depilação: "text-orange-400 bg-orange-400/10 border-orange-400/20",
   };
-  return colors[categoria] ?? "text-muted-foreground bg-muted border-border";
+  if (colors[categoria]) return colors[categoria];
+  // Demais categorias: cor estável calculada a partir do nome
+  let hash = 0;
+  for (const letra of categoria) hash = (hash * 31 + letra.charCodeAt(0)) >>> 0;
+  return CORES_CATEGORIA[hash % CORES_CATEGORIA.length];
 }

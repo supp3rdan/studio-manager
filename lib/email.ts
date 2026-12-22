@@ -1,4 +1,5 @@
 import { formatDateTime, getWhatsAppUrl } from "@/lib/utils";
+import { rotuloLocalNeutro } from "./profissoes";
 import { getAppUrl } from "@/lib/app-url";
 
 interface EmailAgendamentoParams {
@@ -152,7 +153,7 @@ export async function sendResendBatch(
 }
 
 // ── Blocos de layout reutilizáveis (dados já devem vir escapados) ─────────────
-function layoutEmail(subtitulo: string, corpo: string, rodape = "Studio Manager · Gestão de Estúdio de Beleza"): string {
+function layoutEmail(subtitulo: string, corpo: string, rodape = "Studio Manager · Agenda para profissionais"): string {
   return `
     <div style="font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #0A0A0A; color: #FFFFFF; max-width: 600px; margin: 0 auto; padding: 32px 24px; border-radius: 16px; border: 1px solid #262626;">
       <div style="text-align: center; margin-bottom: 24px;">
@@ -210,8 +211,8 @@ interface EmailCancelamentoParams {
 
 export async function notificarCancelamento(raw: EmailCancelamentoParams): Promise<void> {
   const params = escapeParams(raw);
-  const nomeExibicao = raw.nomeStudio || raw.profissionalNome || "Studio";
-  const studioOuProfissional = params.nomeStudio || params.profissionalNome || "Studio";
+  const nomeExibicao = raw.nomeStudio || raw.profissionalNome || "Profissional";
+  const studioOuProfissional = params.nomeStudio || params.profissionalNome || "Profissional";
   const dataFormatada = formatData(params.dataHora);
 
   // ── E-mail para o cliente ──
@@ -229,7 +230,7 @@ export async function notificarCancelamento(raw: EmailCancelamentoParams): Promi
           </p>
           <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #E5E5E5;">
             <tr>
-              <td style="padding: 8px 0; color: #A3A3A3;">Procedimento:</td>
+              <td style="padding: 8px 0; color: #A3A3A3;">Serviço:</td>
               <td style="padding: 8px 0; font-weight: bold; text-align: right; color: #C9A84C;">${params.servicoNome}</td>
             </tr>
             <tr>
@@ -238,7 +239,7 @@ export async function notificarCancelamento(raw: EmailCancelamentoParams): Promi
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #A3A3A3;">Local:</td>
-              <td style="padding: 8px 0; text-align: right;">${params.local}</td>
+              <td style="padding: 8px 0; text-align: right;">${rotuloLocalNeutro(params.local)}</td>
             </tr>
           </table>
         </div>
@@ -248,7 +249,7 @@ export async function notificarCancelamento(raw: EmailCancelamentoParams): Promi
               <a href="${getWhatsAppUrl(params.profissionalWhatsapp)}" style="display: inline-block; background-color: #25D366; color: #000; font-weight: bold; font-size: 13px; text-decoration: none; padding: 10px 20px; border-radius: 8px;">Conversar no WhatsApp</a>
             </div>`
           : ""}
-        <p style="text-align: center; font-size: 12px; color: #737373; margin: 0;">Studio Manager · Gestão de Estúdio de Beleza</p>
+        <p style="text-align: center; font-size: 12px; color: #737373; margin: 0;">Studio Manager · Agenda para profissionais</p>
       </div>
     `;
     await sendResendEmail({
@@ -277,7 +278,7 @@ export async function notificarCancelamento(raw: EmailCancelamentoParams): Promi
               <td style="padding: 8px 0; font-weight: bold; text-align: right;">${params.clienteNome}</td>
             </tr>
             <tr>
-              <td style="padding: 8px 0; color: #A3A3A3;">Procedimento:</td>
+              <td style="padding: 8px 0; color: #A3A3A3;">Serviço:</td>
               <td style="padding: 8px 0; font-weight: bold; text-align: right; color: #C9A84C;">${params.servicoNome}</td>
             </tr>
             <tr>
@@ -286,7 +287,7 @@ export async function notificarCancelamento(raw: EmailCancelamentoParams): Promi
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #A3A3A3;">Local:</td>
-              <td style="padding: 8px 0; text-align: right;">${params.local}</td>
+              <td style="padding: 8px 0; text-align: right;">${rotuloLocalNeutro(params.local)}</td>
             </tr>
           </table>
         </div>
@@ -308,8 +309,8 @@ export async function notificarCancelamento(raw: EmailCancelamentoParams): Promi
 
 export async function notificarAgendamento(raw: EmailAgendamentoParams): Promise<void> {
   const params = escapeParams(raw);
-  const nomeExibicao = raw.nomeStudio || raw.profissionalNome || "Studio";
-  const studioOuProfissional = params.nomeStudio || params.profissionalNome || "Studio";
+  const nomeExibicao = raw.nomeStudio || raw.profissionalNome || "Profissional";
+  const studioOuProfissional = params.nomeStudio || params.profissionalNome || "Profissional";
   const dataFormatada = formatData(params.dataHora);
   const valorFormatado = formatBrl(params.valorFinal);
 
@@ -331,7 +332,7 @@ export async function notificarAgendamento(raw: EmailAgendamentoParams): Promise
 
           <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #E5E5E5;">
             <tr>
-              <td style="padding: 8px 0; color: #A3A3A3;">Procedimento:</td>
+              <td style="padding: 8px 0; color: #A3A3A3;">Serviço:</td>
               <td style="padding: 8px 0; font-weight: bold; text-align: right; color: #C9A84C;">${params.servicoNome}</td>
             </tr>
             <tr>
@@ -344,7 +345,7 @@ export async function notificarAgendamento(raw: EmailAgendamentoParams): Promise
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #A3A3A3;">Local:</td>
-              <td style="padding: 8px 0; text-align: right;">${params.local}</td>
+              <td style="padding: 8px 0; text-align: right;">${rotuloLocalNeutro(params.local)}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #A3A3A3;">Forma de Pagamento:</td>
@@ -367,7 +368,7 @@ export async function notificarAgendamento(raw: EmailAgendamentoParams): Promise
         }
 
         <p style="text-align: center; font-size: 12px; color: #737373; margin: 0;">
-          Studio Manager · Gestão de Estúdio de Beleza
+          Studio Manager · Agenda para profissionais
         </p>
       </div>
     `;
@@ -405,7 +406,7 @@ export async function notificarAgendamento(raw: EmailAgendamentoParams): Promise
               <td style="padding: 8px 0; text-align: right;">${params.clienteWhatsapp || "Não informado"}</td>
             </tr>
             <tr>
-              <td style="padding: 8px 0; color: #A3A3A3;">Procedimento:</td>
+              <td style="padding: 8px 0; color: #A3A3A3;">Serviço:</td>
               <td style="padding: 8px 0; font-weight: bold; text-align: right; color: #C9A84C;">${params.servicoNome}</td>
             </tr>
             <tr>
@@ -414,7 +415,7 @@ export async function notificarAgendamento(raw: EmailAgendamentoParams): Promise
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #A3A3A3;">Local:</td>
-              <td style="padding: 8px 0; text-align: right;">${params.local}</td>
+              <td style="padding: 8px 0; text-align: right;">${rotuloLocalNeutro(params.local)}</td>
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #A3A3A3;">Pagamento:</td>
@@ -473,16 +474,16 @@ export function montarEmailLembrete(raw: LembreteParams): EmailMontado {
       `Olá, ${p.clienteNome}! 💛`,
       `Passando para lembrar do seu horário em <strong>${p.studioNome}</strong>. Pode confirmar sua presença com um clique?`,
       [
-        ["Procedimento:", `<span style="color:#C9A84C">${p.servicoNome}</span>`],
+        ["Serviço:", `<span style="color:#C9A84C">${p.servicoNome}</span>`],
         ["Data e Horário:", escapeHtml(formatData(raw.dataHora))],
-        ["Local:", p.local],
+        ["Local:", rotuloLocalNeutro(p.local)],
       ]
     ) +
       blocoBotoes(
         botao(`${link}?acao=confirmar`, "✅ Confirmar presença", "#10B981", "#FFFFFF"),
         botao(`${link}?acao=remarcar`, "🔄 Preciso remarcar", "#262626", "#FFFFFF")
       ) +
-      botaoWhatsApp(raw.profissionalWhatsapp, "Falar com o studio no WhatsApp")
+      botaoWhatsApp(raw.profissionalWhatsapp, "Falar com o profissional no WhatsApp")
   );
   return {
     to: raw.clienteEmail,
@@ -513,7 +514,7 @@ export function montarEmailListaEspera(raw: VagaListaEsperaParams): EmailMontado
       `Boa notícia, ${p.clienteNome}! 🎉`,
       `Abriu vaga em <strong>${p.studioNome}</strong> no dia que você queria. Os horários são liberados por ordem de chegada — garanta o seu:`,
       [
-        ["Procedimento:", `<span style="color:#C9A84C">${p.servicoNome}</span>`],
+        ["Serviço:", `<span style="color:#C9A84C">${p.servicoNome}</span>`],
         ["Data:", dataBr],
         ["A partir de:", p.primeiroHorario],
       ]
@@ -543,12 +544,12 @@ export interface ReagendamentoClienteParams {
 
 export async function notificarReagendamentoCliente(raw: ReagendamentoClienteParams): Promise<void> {
   const p = escapeParams(raw);
-  const studio = raw.nomeStudio || raw.profissionalNome || "Studio";
+  const studio = raw.nomeStudio || raw.profissionalNome || "Profissional";
   const linhas: Array<[string, string]> = [
-    ["Procedimento:", `<span style="color:#C9A84C">${p.servicoNome}</span>`],
+    ["Serviço:", `<span style="color:#C9A84C">${p.servicoNome}</span>`],
     ["Antes:", `<span style="text-decoration: line-through; color:#737373">${escapeHtml(formatData(raw.dataHoraAnterior))}</span>`],
     ["Novo horário:", escapeHtml(formatData(raw.novaDataHora))],
-    ["Local:", p.local],
+    ["Local:", rotuloLocalNeutro(p.local)],
   ];
 
   const envios: Promise<boolean>[] = [];
@@ -561,7 +562,7 @@ export async function notificarReagendamentoCliente(raw: ReagendamentoClientePar
         html: layoutEmail(
           "Agendamento Remarcado",
           cartao(`Olá, ${p.clienteNome}!`, `Seu horário em <strong>${escapeHtml(studio)}</strong> foi remarcado.`, linhas) +
-            botaoWhatsApp(raw.profissionalWhatsapp, "Falar com o studio no WhatsApp")
+            botaoWhatsApp(raw.profissionalWhatsapp, "Falar com o profissional no WhatsApp")
         ),
       })
     );
@@ -573,12 +574,12 @@ export async function notificarReagendamentoCliente(raw: ReagendamentoClientePar
         to: raw.profissionalEmail,
         subject: plainSubject(`🔄 ${raw.clienteNome} remarcou o horário`),
         html: layoutEmail(
-          "Agendamento Remarcado pela Cliente",
+          "Agendamento Remarcado pelo Cliente",
           cartao(
             `Olá, ${p.profissionalNome}!`,
             `<strong>${p.clienteNome}</strong> remarcou o atendimento. O horário anterior ficou livre na sua agenda.`,
             linhas
-          ) + botaoWhatsApp(raw.clienteWhatsapp, "Falar com a cliente no WhatsApp"),
+          ) + botaoWhatsApp(raw.clienteWhatsapp, "Falar com o cliente no WhatsApp"),
           "Studio Manager · Acesse seu painel para ver a agenda atualizada."
         ),
       })

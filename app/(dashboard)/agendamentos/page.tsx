@@ -31,6 +31,8 @@ import { createClient } from "@/lib/supabase/client";
 import {
   formatCurrency, formatDateTime, formatDate, getStatusColor, getWhatsAppUrl, cn,
 } from "@/lib/utils";
+import { rotuloLocal } from "@/lib/profissoes";
+import { usePerfil } from "@/lib/use-perfil";
 import type { Agendamento, ListaEsperaProfissional, StatusAgendamento } from "@/types/database";
 
 const ALL_STATUSES: StatusAgendamento[] = [
@@ -168,6 +170,7 @@ function StatusSelector({
 
 // ── Page ────────────────────────────────────────────────────────────────────
 export default function AgendamentosPage() {
+  const perfil = usePerfil();
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
@@ -246,7 +249,7 @@ export default function AgendamentosPage() {
     if (filtered.length === 0) { toast.error("Nenhum agendamento para exportar."); return; }
     setIsGeneratingPDF(true);
     try {
-      await generateAgendamentosPDF(filtered);
+      await generateAgendamentosPDF(filtered, perfil?.profissao);
       toast.success("Relatório gerado e baixado com sucesso!");
     } catch (err: any) {
       toast.error("Erro ao gerar relatório", { description: err?.message });
@@ -473,7 +476,7 @@ export default function AgendamentosPage() {
                       {ag.forma_pagamento ?? "—"}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {ag.local}
+                      {rotuloLocal(ag.local, perfil?.profissao)}
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col items-start gap-1">

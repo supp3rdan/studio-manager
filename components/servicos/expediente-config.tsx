@@ -66,7 +66,7 @@ export function ExpedienteConfig() {
             Expediente
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Dias e horários em que suas clientes podem agendar.
+            Dias e horários em que seus clientes podem agendar.
             {!personalizado && !carregando && " Hoje você usa o padrão: todos os dias, das 07:00 às 22:30."}
           </p>
         </div>

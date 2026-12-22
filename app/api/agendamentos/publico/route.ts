@@ -94,7 +94,7 @@ export async function POST(request: Request) {
       profissionalEmail: rpcResult.profissional?.email,
       profissionalWhatsapp: rpcResult.profissional?.whatsapp,
       nomeStudio: rpcResult.profissional?.nome_studio,
-      servicoNome: rpcResult.servicos?.nome || "Procedimento",
+      servicoNome: rpcResult.servicos?.nome || "Serviço",
       servicoCategoria: rpcResult.servicos?.categoria,
       valorFinal: rpcResult.valor_final || 0,
       dataHora: dataHoraIso,

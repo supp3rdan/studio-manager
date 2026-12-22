@@ -31,6 +31,7 @@ import { ReagendamentoModal } from "@/components/agendamentos/reagendamento-moda
 import {
   formatCurrency, formatDate, formatDateTime, getStatusColor, getWhatsAppUrl, cn,
 } from "@/lib/utils";
+import { rotuloLocalNeutro } from "@/lib/profissoes";
 import type { Agendamento } from "@/types/database";
 
 /** Verifica se o agendamento pode ser cancelado pelo cliente (> 2h de antecedência) */
@@ -64,7 +65,7 @@ export default function ClienteAgendamentosPage() {
       if (alvo) {
         const ag = data.find((a) => a.id === alvo);
         if (ag && podeCancelar(ag)) setRemarcando(ag);
-        else if (ag) toast.error("Este agendamento não pode mais ser remarcado pelo app. Fale com o studio pelo WhatsApp.");
+        else if (ag) toast.error("Este agendamento não pode mais ser remarcado pelo app. Fale com o profissional pelo WhatsApp.");
         window.history.replaceState(null, "", window.location.pathname);
       }
     } catch {
@@ -113,7 +114,7 @@ export default function ClienteAgendamentosPage() {
         <div>
           <h2 className="text-2xl font-bold text-foreground">Meus Agendamentos</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Acompanhe e gerencie seus procedimentos agendados
+            Acompanhe e gerencie seus horários agendados
           </p>
         </div>
         <Link href="/buscar">
@@ -143,7 +144,7 @@ export default function ClienteAgendamentosPage() {
             <Hourglass className="w-4 h-4 text-[#C9A84C]" />
             Minha lista de espera
           </p>
-          <p className="text-xs text-muted-foreground">Quando abrir um horário, aparece aqui o aviso &quot;abriu vaga&quot; e o studio também pode te chamar no WhatsApp.</p>
+          <p className="text-xs text-muted-foreground">Quando abrir um horário, aparece aqui o aviso &quot;abriu vaga&quot; e o profissional também pode te chamar no WhatsApp.</p>
           <div className="divide-y divide-border">
             {listaEspera.map((e) => (
               <div key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -171,8 +172,8 @@ export default function ClienteAgendamentosPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Data / Hora</TableHead>
-              <TableHead>Studio / Profissional</TableHead>
-              <TableHead>Procedimento</TableHead>
+              <TableHead>Profissional</TableHead>
+              <TableHead>Serviço</TableHead>
               <TableHead>Valor</TableHead>
               <TableHead>Local</TableHead>
               <TableHead>Status</TableHead>
@@ -243,7 +244,7 @@ export default function ClienteAgendamentosPage() {
                       {formatCurrency(ag.valor_final)}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {ag.local}
+                      {rotuloLocalNeutro(ag.local)}
                     </TableCell>
                     <TableCell>
                       <span

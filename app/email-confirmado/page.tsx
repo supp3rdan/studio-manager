@@ -138,7 +138,7 @@ export default function EmailConfirmadoPage() {
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
-          Studio Manager · Gestão de Estúdio de Beleza & Agendamentos
+          Studio Manager · Agenda para profissionais e clientes
         </p>
       </div>
     </div>

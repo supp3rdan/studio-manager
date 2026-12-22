@@ -1,6 +1,6 @@
 # 💅 Studio Manager
 
-> Sistema completo de agendamento para profissionais de beleza — agenda online, financeiro, clientes e pagamento misto. Next.js + TypeScript + Supabase.
+> Sistema completo de agendamento para massoterapeutas, barbeiros, profissionais de beleza e outros autônomos — agenda online, financeiro, clientes e pagamento misto. Next.js + TypeScript + Supabase.
 
 [![Deploy](https://img.shields.io/badge/deploy-Vercel-black?logo=vercel)](https://studio-manager-three.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org)
@@ -25,7 +25,7 @@
 
 ## 📋 O que é?
 
-O **Studio Manager** é uma plataforma SaaS que permite que profissionais autônomos de beleza gerenciem toda a operação do seu negócio:
+O **Studio Manager** é uma plataforma SaaS que permite que profissionais autônomos gerenciem toda a operação do seu negócio:
 
 - 📅 **Agenda online** — clientes agendam pelo link público do profissional
 - 💰 **Controle financeiro** — dashboard com gráficos de faturamento

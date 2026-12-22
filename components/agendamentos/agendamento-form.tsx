@@ -40,6 +40,9 @@ import { getClientes } from "@/lib/queries/clientes";
 import { getServicos } from "@/lib/queries/servicos";
 import { cn, getManausDateString, formatTime, toManausISO } from "@/lib/utils";
 import { PaymentSelector } from "@/components/ui/payment-selector";
+import { getFicha } from "@/lib/queries/fichas";
+import { getProfissao } from "@/lib/profissoes";
+import { usePerfil } from "@/lib/use-perfil";
 import type { Agendamento, Cliente, ConflitoAgenda, Servico } from "@/types/database";
 
 const schema = z.object({
@@ -83,6 +86,9 @@ function buildISOString(data: string, hora?: string | null): string {
 
 export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormProps) {
   const isEditing = !!agendamento;
+  const perfil = usePerfil();
+  const profissao = getProfissao(perfil?.profissao);
+  const [alertaFicha, setAlertaFicha] = useState<string | null>(null);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -163,6 +169,25 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
   }, [servicoId, servicos, setValue]);
 
   const watchedData = watch("data");
+
+  // Pontos de atenção da ficha do cliente (massagem, estética, podologia)
+  const clienteId = watch("cliente_id");
+  const usaFicha = !!profissao.ficha;
+  useEffect(() => {
+    setAlertaFicha(null);
+    if (!open || !clienteId || !usaFicha) return;
+    let atual = true;
+    getFicha(clienteId)
+      .then((f) => {
+        if (!atual || !f) return;
+        const itens = [...f.pontos_atencao, ...(f.alergias ? [`Alergias: ${f.alergias}`] : [])];
+        setAlertaFicha(itens.length > 0 ? itens.join(", ") : null);
+      })
+      .catch(() => atual && setAlertaFicha("não foi possível carregar a ficha. Confira na página do cliente."));
+    return () => {
+      atual = false;
+    };
+  }, [open, clienteId, usaFicha]);
 
   /** Grava e avisa a lista de espera se um horário antigo foi liberado. */
   const salvar = async (payload: Payload) => {
@@ -342,6 +367,12 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
             {errors.cliente_id && (
               <p className="text-xs text-destructive">{errors.cliente_id.message}</p>
             )}
+            {alertaFicha && (
+              <p className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 p-2.5 text-xs text-amber-200">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span><strong>Atenção:</strong> {alertaFicha}</span>
+              </p>
+            )}
           </div>
 
           {/* Serviço */}
@@ -373,7 +404,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
           {/* Valor Final */}
           <div className="space-y-1.5">
             <Label htmlFor="valor_final">
-              Valor Final (R\$){" "}
+              Valor Final (R$){" "}
               <span className="text-xs text-muted-foreground font-normal">
                 — preenchido automaticamente, editável
               </span>
@@ -441,7 +472,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Studio">Studio</SelectItem>
+                      <SelectItem value="Studio">{profissao.local}</SelectItem>
                       <SelectItem value="Domicílio">Domicílio</SelectItem>
                     </SelectContent>
                   </Select>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -17,8 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { getPerfilAtual } from "@/lib/queries/perfis";
-import type { Perfil } from "@/types/database";
+import { usePerfil } from "@/lib/use-perfil";
 
 const professionalNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -39,12 +38,8 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
-  const [perfil, setPerfil] = useState<Perfil | null>(null);
+  const perfil = usePerfil();
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    getPerfilAtual().then(setPerfil).catch(() => {});
-  }, []);
 
   const isClient = perfil?.tipo_usuario === "cliente";
   const navItems = isClient ? clientNavItems : professionalNavItems;

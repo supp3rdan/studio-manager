@@ -104,7 +104,7 @@ function LoginFormContent() {
             Studio Manager
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Gestão profissional para estúdios e clientes
+            Agenda para profissionais e clientes
           </p>
         </div>
 

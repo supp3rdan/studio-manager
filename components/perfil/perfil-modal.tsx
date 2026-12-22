@@ -18,12 +18,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Copy, Check, Sparkles } from "lucide-react";
 import { updatePerfilAtual } from "@/lib/queries/perfis";
+import { PROFISSOES, getProfissao, suportaProfissoes, unirCategorias } from "@/lib/profissoes";
 import type { Perfil } from "@/types/database";
 
 const schema = z.object({
   nome: z.string().min(2, "Informe seu nome"),
   nome_studio: z.string().optional().nullable(),
   whatsapp: z.string().optional().nullable(),
+  profissao: z.string(),
+  profissao_personalizada: z.string().max(60, "Use até 60 caracteres").optional(),
+}).refine((d) => d.profissao !== "outro" || !!d.profissao_personalizada?.trim(), {
+  message: "Informe sua profissão",
+  path: ["profissao_personalizada"],
 });
 
 type FormData = z.infer<typeof schema>;
@@ -46,6 +52,7 @@ export function PerfilModal({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -53,8 +60,13 @@ export function PerfilModal({
       nome: perfil?.nome ?? "",
       nome_studio: perfil?.nome_studio ?? "",
       whatsapp: perfil?.whatsapp ?? "",
+      profissao: perfil?.profissao ?? "",
+      profissao_personalizada: perfil?.profissao_personalizada ?? "",
     },
   });
+  const podeEscolherProfissao = perfil?.tipo_usuario === "profissional" && suportaProfissoes(perfil);
+  const profissaoEscolhida = watch("profissao");
+  const profissao = getProfissao(profissaoEscolhida);
 
   const handleCopyLink = () => {
     if (!perfil?.codigo_profissional) return;
@@ -74,6 +86,18 @@ export function PerfilModal({
         nome: data.nome.trim(),
         nome_studio: data.nome_studio?.trim() || null,
         whatsapp: data.whatsapp ? data.whatsapp.replace(/\D/g, "") : null,
+        ...(podeEscolherProfissao && {
+          profissao: data.profissao || null,
+          profissao_personalizada:
+            data.profissao === "outro" ? data.profissao_personalizada!.trim() : null,
+          // Lista personalizada: mantém as atuais e soma as da nova profissão
+          ...(perfil?.categorias && data.profissao !== (perfil.profissao ?? "") && {
+            categorias: unirCategorias(
+              perfil.categorias,
+              Object.keys(getProfissao(data.profissao).categorias)
+            ).slice(0, Math.max(perfil.categorias.length, 40)),
+          }),
+        }),
       });
       toast.success("Perfil atualizado com sucesso!");
       onUpdated(updated);
@@ -85,14 +109,14 @@ export function PerfilModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#C9A84C]" />
             Configurações do Perfil
           </DialogTitle>
           <DialogDescription>
-            Atualize as informações do seu estúdio e dados de contato.
+            Atualize as suas informações e dados de contato.
           </DialogDescription>
         </DialogHeader>
 
@@ -128,7 +152,7 @@ export function PerfilModal({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Envie esse código ou o link direto para suas clientes agendarem horários com você.
+              Envie esse código ou o link direto para seus clientes agendarem horários com você.
             </p>
           </div>
         )}
@@ -142,11 +166,41 @@ export function PerfilModal({
             )}
           </div>
 
+          {podeEscolherProfissao && (
+            <div className="space-y-1.5">
+              <Label htmlFor="profissao">Profissão</Label>
+              <select
+                id="profissao"
+                {...register("profissao")}
+                className="w-full h-10 px-3 rounded-lg bg-background border border-border text-sm"
+              >
+                {!perfil?.profissao && <option value="">Manter como está</option>}
+                {PROFISSOES.map((p) => (
+                  <option key={p.id} value={p.id}>{p.nome}</option>
+                ))}
+              </select>
+              {profissaoEscolhida === "outro" && (
+                <Input
+                  aria-label="Qual é a sua profissão?"
+                  placeholder="Qual é a sua profissão?"
+                  maxLength={60}
+                  {...register("profissao_personalizada")}
+                />
+              )}
+              {profissaoEscolhida === "outro" && errors.profissao_personalizada && (
+                <p className="text-xs text-destructive">{errors.profissao_personalizada.message}</p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Seus serviços e agendamentos não mudam. As categorias ficam em Serviços → Categorias.
+              </p>
+            </div>
+          )}
+
           <div className="space-y-1.5">
-            <Label htmlFor="nome_studio">Nome do Studio</Label>
+            <Label htmlFor="nome_studio">{profissao.rotuloNegocio}</Label>
             <Input
               id="nome_studio"
-              placeholder="Ex: Studio Elegance"
+              placeholder={`Ex: ${profissao.exemploNegocio}`}
               {...register("nome_studio")}
             />
           </div>

@@ -94,7 +94,7 @@ export async function POST(
         profissionalEmail: prof?.email || null,
         profissionalWhatsapp: prof?.whatsapp || null,
         nomeStudio: prof?.nome_studio || null,
-        servicoNome: servico?.nome || "Procedimento",
+        servicoNome: servico?.nome || "Serviço",
         dataHora: agBefore.data_hora,
         local: agBefore.local,
       }).catch((err) => console.error("[Email cancelamento]:", err));

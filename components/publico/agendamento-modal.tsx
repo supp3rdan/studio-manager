@@ -41,6 +41,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatCurrency, getWhatsAppUrl, cn, toManausISO, formatTime } from "@/lib/utils";
 import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
 import { PaymentSelector } from "@/components/ui/payment-selector";
+import { getProfissao } from "@/lib/profissoes";
 import type { Perfil, Servico } from "@/types/database";
 
 const schema = z.object({
@@ -51,7 +52,8 @@ const schema = z.object({
   cliente_nome: z.string().min(2, "Informe seu nome"),
   cliente_whatsapp: z.string().min(10, "Informe seu WhatsApp com DDD"),
   cliente_email: z.string().email("E-mail inválido").optional().or(z.literal("")),
-  observacoes: z.string().optional().nullable(),
+  endereco: z.string().max(200, "Use até 200 caracteres").optional(),
+  observacoes: z.string().max(750, "Use até 750 caracteres").optional().nullable(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -71,6 +73,7 @@ export function AgendamentoModal({
   profissional,
   onSuccess,
 }: AgendamentoModalProps) {
+  const profissao = getProfissao(profissional.profissao);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [agendamentoCriado, setAgendamentoCriado] = useState<any>(null);
@@ -219,7 +222,13 @@ export function AgendamentoModal({
           cliente_whatsapp: data.cliente_whatsapp,
           cliente_email: data.cliente_email || null,
           cliente_user_id: clienteUserId,
-          observacoes: data.observacoes || null,
+          observacoes:
+            [
+              data.local === "Domicílio" && data.endereco?.trim() && `Endereço: ${data.endereco.trim()}`,
+              data.observacoes?.trim(),
+            ]
+              .filter(Boolean)
+              .join("\n") || null,
         }),
       });
 
@@ -274,7 +283,7 @@ export function AgendamentoModal({
 
             <div className="p-4 rounded-xl bg-surface border border-border text-left space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Procedimento:</span>
+                <span className="text-muted-foreground">Serviço:</span>
                 <span className="font-semibold text-[#C9A84C]">{servico.nome}</span>
               </div>
               <div className="flex justify-between">
@@ -312,7 +321,7 @@ export function AgendamentoModal({
                 className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-semibold text-sm bg-emerald-500 hover:bg-emerald-600 text-black transition-colors"
               >
                 <Phone className="w-4 h-4" />
-                Falar com o Studio no WhatsApp
+                Falar com o profissional no WhatsApp
               </a>
             )}
 
@@ -436,7 +445,7 @@ export function AgendamentoModal({
                       <p>Nenhum horário disponível nesta data.</p>
                       {entrouEspera === watchedData ? (
                         <p className="text-emerald-400 font-medium">
-                          ✓ Você está na lista de espera. Se abrir um horário, aparece em &quot;Meus Agendamentos&quot; e o studio pode te chamar no WhatsApp.
+                          ✓ Você está na lista de espera. Se abrir um horário, aparece em &quot;Meus Agendamentos&quot; e o profissional pode te chamar no WhatsApp.
                         </p>
                       ) : (
                         <>
@@ -503,13 +512,26 @@ export function AgendamentoModal({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Studio">No Studio</SelectItem>
+                        <SelectItem value="Studio">{profissao.noLocal}</SelectItem>
                         <SelectItem value="Domicílio">A Domicílio</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
                 />
               </div>
+
+              {watch("local") === "Domicílio" && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="endereco">Endereço do atendimento</Label>
+                  <Input
+                    id="endereco"
+                    placeholder="Rua, número, bairro e referência"
+                    maxLength={200}
+                    className="bg-background"
+                    {...register("endereco")}
+                  />
+                </div>
+              )}
 
               {/* Forma de Pagamento (suporte a pagamento misto) */}
               <div className="space-y-1.5">
@@ -582,7 +604,7 @@ export function AgendamentoModal({
                   <Label htmlFor="observacoes">Observações (opcional)</Label>
                   <Textarea
                     id="observacoes"
-                    placeholder="Preferências, alergias ou detalhes..."
+                    placeholder={profissao.dicaObservacoes}
                     rows={2}
                     className="bg-background"
                     {...register("observacoes")}

@@ -7,7 +7,8 @@ export type Json =
   | Json[];
 
 export type TipoUsuario = "profissional" | "cliente";
-export type CategoriaServico = "Cílios" | "Sobrancelhas" | "Depilação";
+/** Texto livre: cada profissional define as suas (ver lib/profissoes.ts) */
+export type CategoriaServico = string;
 export type TipoServico = "Tabela Padrão" | "Promoção";
 export type StatusAgendamento =
   | "Agendado"
@@ -42,6 +43,11 @@ export interface Perfil {
   email: string | null;
   agenda_intervalo_min?: number;
   agenda_buffer_min?: number;
+  /** Id em lib/profissoes.ts. null = cadastro antigo; undefined = migration 014 pendente. */
+  profissao?: string | null;
+  profissao_personalizada?: string | null;
+  /** null = categorias padrão da profissão */
+  categorias?: string[] | null;
   criado_em: string;
   atualizado_em: string;
 }
@@ -88,6 +94,24 @@ export interface Cliente {
   user_id: string;
   nome: string;
   whatsapp: string | null;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export type PressaoMassagem = "Leve" | "Média" | "Forte";
+
+/** Dados de saúde do cliente: visíveis só ao profissional dono (RLS). */
+export interface FichaCliente {
+  cliente_id: string;
+  user_id: string;
+  queixa: string | null;
+  areas: string[];
+  pressao: PressaoMassagem | null;
+  pontos_atencao: string[];
+  alergias: string | null;
+  medicamentos: string | null;
+  observacoes: string | null;
+  consentimento_em: string;
   criado_em: string;
   atualizado_em: string;
 }

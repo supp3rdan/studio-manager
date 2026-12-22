@@ -51,7 +51,7 @@ export async function getPerfilAtual(): Promise<Perfil | null> {
 }
 
 export async function updatePerfilAtual(
-  payload: Partial<Pick<Perfil, "nome" | "whatsapp" | "nome_studio">>
+  payload: Partial<Pick<Perfil, "nome" | "whatsapp" | "nome_studio" | "profissao" | "profissao_personalizada" | "categorias">>
 ): Promise<Perfil> {
   const supabase = createClient();
   const {
@@ -69,6 +69,17 @@ export async function updatePerfilAtual(
 
   if (error) throw error;
   return data as Perfil;
+}
+
+/** Renomeia a categoria nos serviços e na lista do perfil, numa só transação. */
+export async function renomearCategoria(de: string, para: string, categorias: string[]): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase.rpc("renomear_categoria", {
+    p_de: de,
+    p_para: para,
+    p_categorias: categorias,
+  });
+  if (error) throw error;
 }
 
 export async function getProfissionalByCodigo(
