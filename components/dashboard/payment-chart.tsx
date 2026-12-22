@@ -12,11 +12,11 @@ import { formatCurrency } from "@/lib/utils";
 import type { PagamentoPorMetodo } from "@/types/database";
 
 const COLORS = [
-  "#C9A84C",
-  "#E8C97A",
-  "#7A6030",
-  "#4A3A1A",
-  "#D4A853",
+  "rgb(var(--grafico-1))",
+  "rgb(var(--grafico-2))",
+  "rgb(var(--grafico-3))",
+  "rgb(var(--grafico-4))",
+  "rgb(var(--grafico-5))",
 ];
 
 interface PaymentChartProps {
@@ -28,9 +28,9 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload?.length) {
     const item = payload[0];
     return (
-      <div className="bg-[#1A1A1A] border border-[#222] rounded-lg p-3 shadow-xl">
+      <div className="bg-surface-2 border border-border rounded-lg p-3 shadow-xl">
         <p className="text-xs font-semibold text-foreground mb-1">{item.name}</p>
-        <p className="text-sm text-[#C9A84C]">{formatCurrency(item.value)}</p>
+        <p className="text-sm text-gold">{formatCurrency(item.value)}</p>
         <p className="text-xs text-muted-foreground">{item.payload.count} atendimento{item.payload.count !== 1 ? "s" : ""}</p>
       </div>
     );
@@ -42,7 +42,7 @@ export function PaymentChart({ data, isLoading }: PaymentChartProps) {
   if (isLoading) {
     return (
       <div className="h-64 flex items-center justify-center">
-        <div className="w-48 h-48 rounded-full bg-white/5 animate-pulse" />
+        <div className="w-48 h-48 rounded-full bg-realce/5 animate-pulse" />
       </div>
     );
   }

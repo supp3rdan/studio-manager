@@ -196,7 +196,7 @@ export function CategoriasModal({ open, onClose, perfil, servicos, onRenomeada }
             {sugestoes.map((c) => (
               <button
                 key={c} type="button" disabled={salvando} onClick={() => adicionar(c)}
-                className="px-3 py-1.5 rounded-full border border-border text-xs text-muted-foreground hover:text-foreground hover:border-[#C9A84C]/40 disabled:opacity-50"
+                className="px-3 py-1.5 rounded-full border border-border text-xs text-muted-foreground hover:text-foreground hover:border-gold/40 disabled:opacity-50"
               >
                 + {c}
               </button>

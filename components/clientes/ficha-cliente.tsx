@@ -67,7 +67,7 @@ function Opcoes({ rotulo, opcoes, marcadas, onAlternar, alerta }: {
               className={cn(
                 "px-3 py-1.5 rounded-full border text-xs transition-colors",
                 !ativa && "border-border text-muted-foreground hover:text-foreground",
-                ativa && !alerta && "bg-[#C9A84C] border-[#C9A84C] text-[#0A0A0A] font-medium",
+                ativa && !alerta && "bg-gold border-gold text-gold-contraste font-medium",
                 ativa && alerta && "bg-amber-400/15 border-amber-400/50 text-amber-300 font-medium"
               )}
             >
@@ -160,7 +160,7 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-lg font-semibold flex items-center gap-2">
-            <ClipboardList className="w-5 h-5 text-[#C9A84C]" />
+            <ClipboardList className="w-5 h-5 text-gold" />
             Ficha do cliente
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
@@ -174,7 +174,7 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
         )}
       </div>
 
-      {estado === "carregando" && <div className="h-16 rounded-lg bg-white/5 animate-pulse" />}
+      {estado === "carregando" && <div className="h-16 rounded-lg bg-realce/5 animate-pulse" />}
       {estado === "erro" && (
         <div className="flex items-center justify-between gap-3 text-sm">
           <span>Não foi possível carregar a ficha.</span>
@@ -252,7 +252,7 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
             <label className="flex items-start gap-2 text-sm cursor-pointer">
               <input
                 type="checkbox" checked={consentiu} onChange={(e) => setConsentiu(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#C9A84C]"
+                className="mt-0.5 h-4 w-4 accent-gold"
               />
               <span>O cliente autorizou o registro destes dados de saúde para o atendimento.</span>
             </label>

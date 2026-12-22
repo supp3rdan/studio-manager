@@ -1,0 +1,303 @@
+/* Identidades visuais. O tema ativo fica em <html data-tema="...">; ver lib/temas.ts.
+   "classico" é o visual original e seus valores não devem mudar. */
+
+:root,
+[data-tema="classico"] {
+  color-scheme: normal;
+  --background: 0 0% 4%;
+  --foreground: 0 0% 96%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 96%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 0 0% 96%;
+  --primary: 40 56% 55%;
+  --primary-foreground: 0 0% 7%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 80%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 53%;
+  --accent: 40 56% 55%;
+  --accent-foreground: 0 0% 7%;
+  --destructive: 4 67% 47%;
+  --destructive-foreground: 0 0% 96%;
+  --border: 0 0% 13%;
+  --input: 0 0% 13%;
+  --ring: 40 56% 55%;
+  --ouro: 201 168 76;
+  --grafico-1: 201 168 76;
+  --grafico-2: 232 201 122;
+  --grafico-3: 122 96 48;
+  --grafico-4: 74 58 26;
+  --grafico-5: 212 168 83;
+  --ouro-claro: 232 201 122;
+  --ouro-texto: 201 168 76;
+  --ouro-contraste: 10 10 10;
+  --superficie: 17 17 17;
+  --superficie-2: 26 26 26;
+  --realce: 255 255 255;
+  --acento: 232 201 122;
+  --barra: 201 168 76;
+  --barra-destaque: 201 168 76;
+  --raio-sm: 0.25rem;
+  --raio-md: 0.375rem;
+  --raio-lg: 0.5rem;
+  --raio-xl: 0.75rem;
+  --raio-2xl: 1rem;
+  --raio-3xl: 1.5rem;
+  --fonte-titulo: var(--font-inter);
+  --fonte-texto: var(--font-inter);
+  --fonte-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --aviso-emerald: 52 211 153;
+  --aviso-emerald-300: 110 231 183;
+  --aviso-amber-300: 252 211 77;
+  --aviso-amber-200: 253 230 138;
+  --aviso-red: 248 113 113;
+  --aviso-orange: 251 146 60;
+  --aviso-amber: 251 191 36;
+  --aviso-blue: 96 165 250;
+  --aviso-purple: 192 132 252;
+  --aviso-pink: 244 114 182;
+  --aviso-teal: 45 212 191;
+  --aviso-sky: 56 189 248;
+  --aviso-lime: 163 230 53;
+  --aviso-violet: 167 139 250;
+  --aviso-rose: 251 113 133;
+  --aviso-cyan: 34 211 238;
+}
+
+[data-tema="argila"] {
+  color-scheme: light;
+  --background: 85.7 30.4% 95.5%;
+  --foreground: 109.4 17.2% 19.4%;
+  --card: 0.0 0.0% 100.0%;
+  --card-foreground: 109.4 17.2% 19.4%;
+  --popover: 0.0 0.0% 100.0%;
+  --popover-foreground: 109.4 17.2% 19.4%;
+  --primary: 105.0 17.5% 22.4%;
+  --primary-foreground: 85.7 30.4% 95.5%;
+  --secondary: 87.7 25.5% 90.0%;
+  --secondary-foreground: 109.4 17.2% 19.4%;
+  --muted: 87.7 25.5% 90.0%;
+  --muted-foreground: 102.9 10.9% 37.8%;
+  --accent: 105.0 17.5% 22.4%;
+  --accent-foreground: 85.7 30.4% 95.5%;
+  --destructive: 3.2 71.3% 41.0%;
+  --destructive-foreground: 0.0 0.0% 100.0%;
+  --border: 91.8 19.5% 82.9%;
+  --input: 91.8 19.5% 82.9%;
+  --ring: 105.0 17.5% 22.4%;
+  --ouro: 52 67 47;
+  --grafico-1: 147 162 131;
+  --grafico-2: 227 189 182;
+  --grafico-3: 52 67 47;
+  --grafico-4: 195 207 183;
+  --grafico-5: 185 119 108;
+  --ouro-claro: 74 92 67;
+  --ouro-texto: 70 90 62;
+  --ouro-contraste: 244 247 240;
+  --superficie: 255 255 255;
+  --superficie-2: 233 238 227;
+  --realce: 44 58 41;
+  --acento: 227 189 182;
+  --barra: 195 207 183;
+  --barra-destaque: 217 154 144;
+  --raio-sm: 8px;
+  --raio-md: 12px 10px 13px 9px;
+  --raio-lg: 16px 13px 18px 12px;
+  --raio-xl: 22px 17px 24px 15px;
+  --raio-2xl: 28px 21px 31px 19px;
+  --raio-3xl: 44px 32px 48px 30px;
+  --fonte-titulo: var(--font-belleza);
+  --fonte-texto: var(--font-figtree);
+  --fonte-mono: var(--font-figtree);
+  --aviso-emerald: 11 107 74;
+  --aviso-emerald-300: 11 107 74;
+  --aviso-amber-300: 128 82 10;
+  --aviso-amber-200: 128 82 10;
+  --aviso-red: 179 38 30;
+  --aviso-orange: 164 70 11;
+  --aviso-amber: 128 82 10;
+  --aviso-blue: 29 82 150;
+  --aviso-purple: 107 58 158;
+  --aviso-pink: 166 36 99;
+  --aviso-teal: 14 102 96;
+  --aviso-sky: 11 92 134;
+  --aviso-lime: 74 99 16;
+  --aviso-violet: 91 61 170;
+  --aviso-rose: 168 31 69;
+  --aviso-cyan: 11 97 117;
+}
+
+[data-tema="esmalte"] {
+  color-scheme: light;
+  --background: 342.0 100.0% 98.0%;
+  --foreground: 335.6 76.2% 16.5%;
+  --card: 0.0 0.0% 100.0%;
+  --card-foreground: 335.6 76.2% 16.5%;
+  --popover: 0.0 0.0% 100.0%;
+  --popover-foreground: 335.6 76.2% 16.5%;
+  --primary: 344.8 83.2% 42.0%;
+  --primary-foreground: 0.0 0.0% 100.0%;
+  --secondary: 342.6 79.5% 92.4%;
+  --secondary-foreground: 335.6 76.2% 16.5%;
+  --muted: 342.6 79.5% 92.4%;
+  --muted-foreground: 337.8 31.7% 40.2%;
+  --accent: 344.8 83.2% 42.0%;
+  --accent-foreground: 0.0 0.0% 100.0%;
+  --destructive: 3.2 71.3% 41.0%;
+  --destructive-foreground: 0.0 0.0% 100.0%;
+  --border: 341.5 66.1% 88.4%;
+  --input: 341.5 66.1% 88.4%;
+  --ring: 344.8 83.2% 42.0%;
+  --ouro: 196 18 63;
+  --grafico-1: 196 18 63;
+  --grafico-2: 255 111 78;
+  --grafico-3: 123 75 179;
+  --grafico-4: 232 132 166;
+  --grafico-5: 74 10 36;
+  --ouro-claro: 163 13 51;
+  --ouro-texto: 184 15 58;
+  --ouro-contraste: 255 255 255;
+  --superficie: 255 255 255;
+  --superficie-2: 253 226 234;
+  --realce: 74 10 36;
+  --acento: 255 111 78;
+  --barra: 242 155 181;
+  --barra-destaque: 196 18 63;
+  --raio-sm: 8px;
+  --raio-md: 10px;
+  --raio-lg: 12px;
+  --raio-xl: 16px;
+  --raio-2xl: 20px;
+  --raio-3xl: 26px;
+  --fonte-titulo: var(--font-gabarito);
+  --fonte-texto: var(--font-albert);
+  --fonte-mono: var(--font-albert);
+  --aviso-emerald: 11 107 74;
+  --aviso-emerald-300: 11 107 74;
+  --aviso-amber-300: 128 82 10;
+  --aviso-amber-200: 128 82 10;
+  --aviso-red: 179 38 30;
+  --aviso-orange: 164 70 11;
+  --aviso-amber: 128 82 10;
+  --aviso-blue: 29 82 150;
+  --aviso-purple: 107 58 158;
+  --aviso-pink: 166 36 99;
+  --aviso-teal: 14 102 96;
+  --aviso-sky: 11 92 134;
+  --aviso-lime: 74 99 16;
+  --aviso-violet: 91 61 170;
+  --aviso-rose: 168 31 69;
+  --aviso-cyan: 11 97 117;
+}
+
+[data-tema="serum"] {
+  color-scheme: light;
+  --background: 220.0 60.0% 97.1%;
+  --foreground: 221.1 58.8% 19.0%;
+  --card: 0.0 0.0% 100.0%;
+  --card-foreground: 221.1 58.8% 19.0%;
+  --popover: 0.0 0.0% 100.0%;
+  --popover-foreground: 221.1 58.8% 19.0%;
+  --primary: 221.1 58.8% 19.0%;
+  --primary-foreground: 0.0 0.0% 100.0%;
+  --secondary: 217.5 53.3% 94.1%;
+  --secondary-foreground: 221.1 58.8% 19.0%;
+  --muted: 217.5 53.3% 94.1%;
+  --muted-foreground: 221.3 27.1% 44.1%;
+  --accent: 221.1 58.8% 19.0%;
+  --accent-foreground: 0.0 0.0% 100.0%;
+  --destructive: 3.2 71.3% 41.0%;
+  --destructive-foreground: 0.0 0.0% 100.0%;
+  --border: 218.0 41.7% 85.9%;
+  --input: 218.0 41.7% 85.9%;
+  --ring: 221.1 58.8% 19.0%;
+  --ouro: 20 38 77;
+  --grafico-1: 20 38 77;
+  --grafico-2: 244 166 140;
+  --grafico-3: 124 149 201;
+  --grafico-4: 207 220 242;
+  --grafico-5: 196 106 76;
+  --ouro-claro: 39 64 122;
+  --ouro-texto: 39 64 122;
+  --ouro-contraste: 255 255 255;
+  --superficie: 255 255 255;
+  --superficie-2: 232 238 248;
+  --realce: 20 38 77;
+  --acento: 244 166 140;
+  --barra: 185 203 234;
+  --barra-destaque: 20 38 77;
+  --raio-sm: 4px;
+  --raio-md: 5px;
+  --raio-lg: 6px;
+  --raio-xl: 8px;
+  --raio-2xl: 8px;
+  --raio-3xl: 10px;
+  --fonte-titulo: var(--font-instrument);
+  --fonte-texto: var(--font-instrument);
+  --fonte-mono: var(--font-instrument);
+  --aviso-emerald: 11 107 74;
+  --aviso-emerald-300: 11 107 74;
+  --aviso-amber-300: 128 82 10;
+  --aviso-amber-200: 128 82 10;
+  --aviso-red: 179 38 30;
+  --aviso-orange: 164 70 11;
+  --aviso-amber: 128 82 10;
+  --aviso-blue: 29 82 150;
+  --aviso-purple: 107 58 158;
+  --aviso-pink: 166 36 99;
+  --aviso-teal: 14 102 96;
+  --aviso-sky: 11 92 134;
+  --aviso-lime: 74 99 16;
+  --aviso-violet: 91 61 170;
+  --aviso-rose: 168 31 69;
+  --aviso-cyan: 11 97 117;
+}
+
+/* ── Painel de marca: áreas de cor cheia. Redefine os tokens para tudo dentro dele. ── */
+[data-tema="argila"] .painel-verde { background: rgb(147 162 131); --foreground: 110.8 18.3% 13.9%; --muted-foreground: 110.8 18.3% 13.9%; --ouro-texto: 31 42 29; color: hsl(var(--foreground)); }
+[data-tema="argila"] .painel-marca { background: rgb(227 189 182); --superficie: 227 189 182; --border: 8.9 38.0% 72.2%; --muted-foreground: 11.4 16.3% 25.3%; --ouro-texto: 52 67 47; border-color: transparent; }
+[data-tema="esmalte"] .painel-verde { background: rgb(var(--ouro)); --foreground: 0 0% 100%; --muted-foreground: 342.9 100.0% 94.5%; --ouro-texto: 255 211 223; --realce: 255 255 255; color: #fff; }
+[data-tema="esmalte"] .painel-marca { background: rgb(74 10 36); --superficie: 74 10 36; --foreground: 0 0% 100%; --muted-foreground: 341.8 77.8% 85.9%; --ouro: 247 191 208; --ouro-texto: 247 191 208; --aviso-emerald: 110 231 183; border-color: transparent; color: #fff; }
+[data-tema="serum"] .painel-verde,
+[data-tema="serum"] .painel-marca { background: rgb(207 220 242); --superficie: 207 220 242; --muted-foreground: 222.3 34.1% 35.1%; --border: 221.1 58.8% 19.0%; }
+[data-tema="argila"] .painel-destaque { background: rgb(52 67 47); --foreground: 85.7 30.4% 95.5%; --muted-foreground: 90.0 20.8% 81.2%; --ouro: 244 247 240; --ouro-texto: 244 247 240; border-color: transparent; border-radius: var(--raio-3xl); }
+[data-tema="esmalte"] .painel-destaque { background: rgb(196 18 63); --foreground: 0 0% 100%; --muted-foreground: 342.9 100.0% 94.5%; --ouro: 255 255 255; --ouro-texto: 255 255 255; border-color: transparent; }
+
+/* Título da página inicial: fica sobre a faixa de cor */
+[data-tema="serum"] .titulo-inicio { --muted-foreground: 221.3 34.1% 35.1%; }
+:is([data-tema="argila"], [data-tema="serum"]) .painel-marca { --aviso-emerald: 5 66 45; }
+[data-tema="argila"] .titulo-inicio { --foreground: 110.8 18.3% 13.9%; --muted-foreground: 110.8 18.3% 13.9%; --ouro-texto: 31 42 29; }
+[data-tema="esmalte"] .titulo-inicio { --foreground: 0 0% 100%; --muted-foreground: 342.9 100.0% 94.5%; --ouro-texto: 255 211 223; }
+
+/* ── Tons suaves: a cor de destaque escura com transparência ficaria cinza ── */
+[data-tema="argila"] :is(.bg-gold\/5, .bg-gold\/10, .bg-gold\/15, .bg-gold\/20) { background-color: #E1E9D9; }
+[data-tema="serum"] :is(.bg-gold\/5, .bg-gold\/10, .bg-gold\/15, .bg-gold\/20) { background-color: #DFE8F8; }
+[data-tema]:is([data-tema="argila"], [data-tema="serum"]) .painel-marca .bg-gold\/10 { background-color: rgb(255 255 255 / 0.4); }
+html[data-tema="esmalte"] .painel-marca .bg-gold\/10 { background-color: rgb(255 255 255 / 0.12); }
+[data-tema]:not([data-tema="classico"]) .painel-destaque .bg-gold\/10 { background-color: rgb(255 255 255 / 0.15); }
+
+/* Sombras do fundo preto pesam no claro */
+html:not([data-tema="classico"]) :is(.shadow-xl, .shadow-2xl) { --tw-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.28); }
+html:not([data-tema="classico"]) .shadow-lg { --tw-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.25); }
+
+/* ── Unha esmaltada (tema Esmalte) ── */
+.unha { position: relative; flex: none; overflow: hidden; border-radius: 50% 50% 14px 14px / 34% 34% 12px 12px; }
+.unha::after { content: ""; position: absolute; left: 20%; top: 12%; width: 13%; height: 56%; border-radius: 20px; background: #fff; opacity: 0.62; }
+
+/* ── Frasco de sérum: --nivel de 0 a 1 ── */
+.frasco { position: relative; flex: none; margin-top: 0.22em; border: 1.8px solid rgb(20 38 77); border-radius: 5px 5px 12px 12px; background: #fff; }
+.frasco::before { content: ""; position: absolute; left: 28%; right: 28%; bottom: calc(100% + 2px); height: 0.2em; background: rgb(20 38 77); border-radius: 2px 2px 0 0; }
+.frasco::after { content: ""; position: absolute; left: 2.5px; right: 2.5px; bottom: 2.5px; height: calc((100% - 5px) * var(--nivel, 0.62)); border-radius: 2px 2px 8px 8px; background: var(--liquido, rgb(244 166 140)); }
+
+/* ── Tipografia ── */
+h1, h2, .fonte-titulo { font-family: var(--fonte-titulo), system-ui, sans-serif; }
+html[data-tema="argila"] :is(h1, h2, .fonte-titulo),
+[data-tema="argila"] .fonte-titulo { font-weight: 400; letter-spacing: 0; }
+/* amostras da tela Aparência: não herdam o peso do tema ativo */
+[data-tema]:not(html, [data-tema="argila"]) .fonte-titulo { font-weight: 600 !important; }
+[data-tema="argila"] h1.text-3xl { font-size: 2.6rem; line-height: 1.05; }
+[data-tema="esmalte"] h1.text-3xl { font-size: 2.5rem; line-height: 1; }
+[data-tema="serum"] h1.text-3xl { font-size: 2.35rem; line-height: 1.05; letter-spacing: -0.025em; }
+[data-tema="serum"] .font-mono { font-stretch: 75%; letter-spacing: 0; }
+html:not([data-tema="classico"]) .font-mono { font-variant-numeric: tabular-nums; }

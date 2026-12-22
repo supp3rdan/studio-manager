@@ -284,7 +284,7 @@ export function AgendamentoModal({
             <div className="p-4 rounded-xl bg-surface border border-border text-left space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Serviço:</span>
-                <span className="font-semibold text-[#C9A84C]">{servico.nome}</span>
+                <span className="font-semibold text-gold">{servico.nome}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Data e Horário:</span>
@@ -334,7 +334,7 @@ export function AgendamentoModal({
           <>
             <DialogHeader>
               <div className="flex items-center gap-2">
-                <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#C9A84C]/10 border border-[#C9A84C]/25 text-[#C9A84C]">
+                <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gold/10 border border-gold/25 text-gold">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
@@ -364,7 +364,7 @@ export function AgendamentoModal({
                     <p className="text-xs text-muted-foreground line-through">
                       {formatCurrency(servico.preco_base)}
                     </p>
-                    <p className="text-base font-bold text-[#C9A84C]">
+                    <p className="text-base font-bold text-gold">
                       {formatCurrency(servico.preco_promocional)}
                     </p>
                     <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-red-400 bg-red-400/10 border border-red-400/20 px-1.5 py-0.5 rounded-full">
@@ -373,7 +373,7 @@ export function AgendamentoModal({
                     </span>
                   </>
                 ) : (
-                  <p className="text-base font-bold text-[#C9A84C]">
+                  <p className="text-base font-bold text-gold">
                     {formatCurrency(servico.preco_base)}
                   </p>
                 )}
@@ -394,11 +394,11 @@ export function AgendamentoModal({
                           type="button"
                           className={cn(
                             "w-full flex items-center gap-2 px-3 h-10 rounded-lg border border-border bg-background text-sm text-left",
-                            "hover:border-[#C9A84C]/40 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/30 transition-colors",
+                            "hover:border-gold/40 focus:outline-none focus:ring-2 focus:ring-gold/30 transition-colors",
                             !field.value && "text-muted-foreground"
                           )}
                         >
-                          <CalendarIcon className="w-4 h-4 text-[#C9A84C] shrink-0" />
+                          <CalendarIcon className="w-4 h-4 text-gold shrink-0" />
                           <span className="truncate">
                             {field.value
                               ? format(new Date(field.value + "T12:00:00"), "dd/MM/yyyy", { locale: ptBR })
@@ -456,7 +456,7 @@ export function AgendamentoModal({
                             size="sm"
                             disabled={entrandoEspera}
                             onClick={entrarListaEspera}
-                            className="gap-1.5 border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C]/10"
+                            className="gap-1.5 border-gold/40 text-gold hover:bg-gold/10"
                           >
                             {entrandoEspera ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "⏳"}
                             Avise-me se abrir horário
@@ -484,8 +484,8 @@ export function AgendamentoModal({
                                 className={cn(
                                   "py-2 px-1 rounded-lg border text-xs font-medium transition-all",
                                   isSelected
-                                    ? "border-[#C9A84C] bg-[#C9A84C] text-[#0A0A0A] shadow-md shadow-[#C9A84C]/20"
-                                    : "border-border bg-background text-foreground hover:border-[#C9A84C]/40 hover:bg-[#C9A84C]/5"
+                                    ? "border-gold bg-gold text-gold-contraste shadow-md shadow-gold/20"
+                                    : "border-border bg-background text-foreground hover:border-gold/40 hover:bg-gold/5"
                                 )}
                               >
                                 {label}

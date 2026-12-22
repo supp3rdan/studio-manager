@@ -8,6 +8,8 @@ interface MetricCardProps {
   icon: React.ReactNode;
   isLoading?: boolean;
   highlight?: boolean;
+  /** 0 a 1: enche o frasco no tema Sérum. */
+  nivel?: number;
 }
 
 export function MetricCard({
@@ -17,16 +19,25 @@ export function MetricCard({
   icon,
   isLoading,
   highlight,
+  nivel,
 }: MetricCardProps) {
   return (
     <Card
       className={cn(
-        "relative overflow-hidden transition-all duration-200 hover:border-[#C9A84C]/30",
-        highlight && "border-[#C9A84C]/20"
+        "relative overflow-hidden transition-all duration-200 hover:border-gold/30",
+        highlight && "border-gold/20 painel-destaque"
       )}
     >
       {highlight && (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#C9A84C]/5 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-gold/5 to-transparent pointer-events-none novo:hidden" />
+      )}
+      {nivel !== undefined && !isLoading && (
+        <span aria-hidden="true" className="hidden serum:block absolute right-6 bottom-5">
+          <span
+            className="frasco block w-14 h-[84px] text-[40px]"
+            style={{ "--nivel": nivel } as React.CSSProperties}
+          />
+        </span>
       )}
       <CardContent className="p-6">
         <div className="flex items-start justify-between mb-3">
@@ -34,9 +45,10 @@ export function MetricCard({
           <div
             className={cn(
               "p-2 rounded-lg",
+              nivel !== undefined && "serum:hidden",
               highlight
-                ? "bg-[#C9A84C]/10 text-[#C9A84C]"
-                : "bg-white/5 text-muted-foreground"
+                ? "bg-gold/10 text-gold"
+                : "bg-realce/5 text-muted-foreground"
             )}
           >
             {icon}
@@ -45,20 +57,21 @@ export function MetricCard({
 
         {isLoading ? (
           <div className="space-y-2">
-            <div className="h-8 rounded bg-white/5 animate-pulse w-2/3" />
-            <div className="h-3 rounded bg-white/5 animate-pulse w-full" />
+            <div className="h-8 rounded bg-realce/5 animate-pulse w-2/3" />
+            <div className="h-3 rounded bg-realce/5 animate-pulse w-full" />
           </div>
         ) : (
           <>
             <p
               className={cn(
-                "text-2xl font-bold",
-                highlight ? "text-[#C9A84C]" : "text-foreground"
+                "text-2xl font-bold fonte-titulo",
+                highlight && "novo:text-4xl novo:mt-1",
+                highlight ? "text-gold" : "text-foreground"
               )}
             >
               {value}
             </p>
-            <p className="text-xs text-muted-foreground mt-1">{description}</p>
+            <p className={cn("text-xs text-muted-foreground mt-1", highlight && "novo:text-sm serum:pr-20")}>{description}</p>
           </>
         )}
       </CardContent>

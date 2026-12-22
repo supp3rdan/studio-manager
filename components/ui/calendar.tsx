@@ -46,13 +46,13 @@ function Calendar({
           "h-9 w-9 p-0 font-normal aria-selected:opacity-100"
         ),
         day_selected:
-          "bg-[#C9A84C] text-[#0A0A0A] hover:bg-[#C9A84C] hover:text-[#0A0A0A] focus:bg-[#C9A84C] focus:text-[#0A0A0A] font-semibold",
-        day_today: "border border-[#C9A84C]/40 text-[#C9A84C]",
+          "bg-gold text-gold-contraste hover:bg-gold hover:text-gold-contraste focus:bg-gold focus:text-gold-contraste font-semibold",
+        day_today: "border border-gold/40 text-gold",
         day_outside:
-          "day-outside text-muted-foreground opacity-50 aria-selected:bg-[#C9A84C]/20",
+          "day-outside text-muted-foreground opacity-50 aria-selected:bg-gold/20",
         day_disabled: "text-muted-foreground opacity-30",
         day_range_middle:
-          "aria-selected:bg-[#C9A84C]/10 aria-selected:text-foreground",
+          "aria-selected:bg-gold/10 aria-selected:text-foreground",
         day_hidden: "invisible",
         ...classNames,
       }}

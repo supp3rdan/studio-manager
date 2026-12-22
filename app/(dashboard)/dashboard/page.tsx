@@ -73,6 +73,12 @@ export default function DashboardPage() {
           icon={<DollarSign className="w-5 h-5" />}
           isLoading={isLoading}
           highlight
+          nivel={
+            metrics && metrics.faturamentoRealizado > 0
+              ? metrics.faturamentoRealizado /
+                (metrics.faturamentoRealizado + metrics.faturamentoPrevisto)
+              : 0
+          }
         />
         <MetricCard
           title="Faturamento Previsto"

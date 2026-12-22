@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/tema/logo";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,9 +9,9 @@ import {
   Users,
   Scissors,
   CalendarDays,
-  Sparkles,
   X,
   Search,
+  Palette,
   CalendarCheck,
   Copy,
   Check,
@@ -24,11 +25,13 @@ const professionalNavItems = [
   { href: "/clientes", label: "Clientes", icon: Users },
   { href: "/servicos", label: "Serviços", icon: Scissors },
   { href: "/agendamentos", label: "Agendamentos", icon: CalendarDays },
+  { href: "/aparencia", label: "Aparência", icon: Palette },
 ];
 
 const clientNavItems = [
   { href: "/cliente/agendamentos", label: "Meus Agendamentos", icon: CalendarCheck },
   { href: "/buscar", label: "Buscar Profissional", icon: Search },
+  { href: "/aparencia", label: "Aparência", icon: Palette },
 ];
 
 interface SidebarProps {
@@ -59,8 +62,8 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       {/* Logo */}
       <div className="flex items-center justify-between px-6 py-6 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/20">
-            <Sparkles className="w-5 h-5 text-[#C9A84C]" />
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gold/10 border border-gold/20 novo:bg-transparent novo:border-transparent">
+            <Logo className="w-5 h-5 text-gold" />
           </div>
           <div>
             <p className="font-semibold text-foreground text-sm leading-none">
@@ -74,7 +77,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         {/* Close button — mobile only */}
         <button
           onClick={onClose}
-          className="md:hidden p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+          className="md:hidden p-1.5 rounded-lg hover:bg-realce/5 transition-colors"
           aria-label="Fechar menu"
         >
           <X className="w-5 h-5 text-muted-foreground" />
@@ -96,14 +99,14 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               className={cn(
                 "flex items-center gap-3 px-3 py-3 md:py-2.5 rounded-lg text-sm font-medium transition-all duration-150",
                 isActive
-                  ? "bg-[#C9A84C]/10 text-[#C9A84C] border border-[#C9A84C]/15"
-                  : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                  ? "bg-gold/10 text-gold border border-gold/15"
+                  : "text-muted-foreground hover:text-foreground hover:bg-realce/5"
               )}
             >
               <item.icon
                 className={cn(
                   "w-5 h-5 md:w-4 md:h-4 shrink-0",
-                  isActive ? "text-[#C9A84C]" : "text-muted-foreground"
+                  isActive ? "text-gold" : "text-muted-foreground"
                 )}
               />
               {item.label}
@@ -115,9 +118,9 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       {/* Footer */}
       <div className="p-4 border-t border-border space-y-3">
         {perfil?.tipo_usuario === "profissional" && perfil.codigo_profissional && (
-          <div className="p-3 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/25 space-y-1.5">
+          <div className="p-3 rounded-xl bg-gold/10 border border-gold/25 space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold text-[#C9A84C]">
+              <span className="text-[10px] uppercase font-bold text-gold">
                 Código
               </span>
               <span className="text-xs font-mono font-bold text-foreground">
@@ -126,7 +129,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             </div>
             <button
               onClick={handleCopyCode}
-              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#C9A84C] text-[#0A0A0A] hover:bg-[#E8C97A] transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-gold text-gold-contraste hover:bg-gold-light transition-colors"
             >
               {copied ? (
                 <>

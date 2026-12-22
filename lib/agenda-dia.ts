@@ -63,6 +63,22 @@ export function duracaoAgendamento(ag: Agendamento): number {
   return ag.servicos?.duracao_minutos ?? 30;
 }
 
+/** Quanto do expediente já está reservado, de 0 a 1. */
+export function ocupacaoDoDia(
+  data: string,
+  agendamentos: Agendamento[],
+  dias?: { dia_semana: number; ativo: boolean; inicio: string; fim: string }[]
+): number {
+  const dia = dias?.find((d) => d.dia_semana === new Date(`${data}T12:00:00`).getDay());
+  if (dia && !dia.ativo) return 0;
+  const total = horaParaMinutos(dia?.fim ?? "22:30") - horaParaMinutos(dia?.inicio ?? "07:00");
+  if (total <= 0) return 0;
+  const reservado = agendamentos
+    .filter((ag) => ocupaHorario(ag) && getManausDateString(ag.data_hora) === data)
+    .reduce((soma, ag) => soma + duracaoAgendamento(ag), 0);
+  return Math.min(1, reservado / total);
+}
+
 interface MontarLinhasParams {
   data: string; // "yyyy-MM-dd" em Manaus
   agora: Date;

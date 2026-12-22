@@ -125,7 +125,7 @@ function StatusSelector({
           disabled={loading}
           className={cn(
             "inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border transition-opacity",
-            "hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/30",
+            "hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-gold/30",
             loading && "opacity-50 pointer-events-none",
             getStatusColor(agendamento.status)
           )}
@@ -146,16 +146,16 @@ function StatusSelector({
               onClick={() => handleSelect(s)}
               className={cn(
                 "w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-xs font-medium text-left transition-colors",
-                isActive ? "bg-white/5 cursor-default" : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                isActive ? "bg-realce/5 cursor-default" : "text-muted-foreground hover:text-foreground hover:bg-realce/5"
               )}
             >
               <span
                 className={cn(
                   "w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
-                  isActive ? "border-[#C9A84C]" : "border-border"
+                  isActive ? "border-gold" : "border-border"
                 )}
               >
-                {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C]" />}
+                {isActive && <span className="w-1.5 h-1.5 rounded-full bg-gold" />}
               </span>
               <span className={cn("px-1.5 py-0.5 rounded-full border text-[10px]", getStatusColor(s))}>
                 {s}
@@ -388,7 +388,7 @@ export default function AgendamentosPage() {
             className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all",
               viewMode === "lista"
-                ? "bg-[#C9A84C] text-[#0A0A0A]"
+                ? "bg-gold text-gold-contraste"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -400,7 +400,7 @@ export default function AgendamentosPage() {
             className={cn(
               "flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all",
               viewMode === "calendario"
-                ? "bg-[#C9A84C] text-[#0A0A0A]"
+                ? "bg-gold text-gold-contraste"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -445,7 +445,7 @@ export default function AgendamentosPage() {
                   <TableRow key={i}>
                     {Array.from({ length: 8 }).map((_, j) => (
                       <TableCell key={j}>
-                        <div className="h-4 rounded bg-white/5 animate-pulse w-3/4" />
+                        <div className="h-4 rounded bg-realce/5 animate-pulse w-3/4" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -469,7 +469,7 @@ export default function AgendamentosPage() {
                     <TableCell className="text-sm text-muted-foreground">
                       {ag.servicos?.nome ?? "—"}
                     </TableCell>
-                    <TableCell className="text-sm font-medium text-[#C9A84C]">
+                    <TableCell className="text-sm font-medium text-gold">
                       {formatCurrency(ag.valor_final)}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
@@ -510,7 +510,7 @@ export default function AgendamentosPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-[#C9A84C] hover:text-[#C9A84C] hover:bg-[#C9A84C]/10"
+                            className="h-8 w-8 text-gold hover:text-gold hover:bg-gold/10"
                             title="Reagendar"
                             onClick={() => handleOpenReagendamento(ag)}
                           >

@@ -1,7 +1,8 @@
 "use client";
 
+import { Logo } from "@/components/tema/logo";
 import { useEffect, useState } from "react";
-import { Download, X, Sparkles } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -85,11 +86,11 @@ export function PwaRegister() {
   if (isInstalled || !showPrompt) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-50 md:left-auto md:right-6 md:w-96 animate-in fade-in slide-in-from-bottom-4 duration-300">
-      <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-surface/95 backdrop-blur-md border border-[#C9A84C]/30 shadow-2xl shadow-black/80">
+    <div className="fixed bottom-4 novo:max-md:bottom-24 left-4 right-4 z-50 md:left-auto md:right-6 md:w-96 animate-in fade-in slide-in-from-bottom-4 duration-300">
+      <div className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-surface/95 backdrop-blur-md border border-gold/30 shadow-2xl shadow-black/80">
         <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 shrink-0">
-            <Sparkles className="w-5 h-5 text-[#C9A84C]" />
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 novo:bg-transparent novo:border-transparent shrink-0">
+            <Logo className="w-5 h-5 text-gold" />
           </div>
           <div>
             <p className="text-sm font-semibold text-foreground leading-tight">
@@ -105,14 +106,14 @@ export function PwaRegister() {
           <Button
             size="sm"
             onClick={handleInstallClick}
-            className="h-8 px-3 text-xs font-semibold gap-1.5 shadow-md shadow-[#C9A84C]/20"
+            className="h-8 px-3 text-xs font-semibold gap-1.5 shadow-md shadow-gold/20"
           >
             <Download className="w-3.5 h-3.5" />
             Instalar
           </Button>
           <button
             onClick={handleDismiss}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-realce/5 transition-colors"
             aria-label="Fechar"
           >
             <X className="w-4 h-4" />

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Loader2, Search, Sparkles } from "lucide-react";
+import { ChevronRight, Loader2, Search } from "lucide-react";
+import { AvatarProfissional } from "@/components/tema/avatar-profissional";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { listarProfissionais, type ProfissionalLista } from "@/lib/queries/perfis";
@@ -103,7 +104,7 @@ export function ListaProfissionais() {
                   className={cn(
                     "px-3 py-1.5 rounded-full border text-xs font-medium whitespace-nowrap transition-colors",
                     filtro === id
-                      ? "bg-[#C9A84C] border-[#C9A84C] text-[#0A0A0A]"
+                      ? "bg-gold border-gold text-gold-contraste"
                       : "border-border text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -126,17 +127,15 @@ export function ListaProfissionais() {
                   <li key={p.codigo_profissional}>
                     <Link
                       href={`/p/${p.codigo_profissional}`}
-                      className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 hover:border-[#C9A84C]/40 transition-colors"
+                      className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 hover:border-gold/40 transition-colors"
                     >
-                      <span className="w-10 h-10 shrink-0 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 flex items-center justify-center">
-                        <Sparkles className="w-5 h-5 text-[#C9A84C]" />
-                      </span>
+                      <AvatarProfissional nome={p.nome_studio || p.nome} />
                       <span className="flex-1 min-w-0">
                         <span className="block font-semibold text-sm text-foreground truncate">
                           {p.nome_studio || p.nome}
                         </span>
                         {(profissao || p.nome_studio) && (
-                          <span className="block text-xs text-[#C9A84C] truncate">
+                          <span className="block text-xs text-gold truncate">
                             {[profissao, p.nome_studio && p.nome].filter(Boolean).join(" · ")}
                           </span>
                         )}

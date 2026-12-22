@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
+import { Unha } from "@/components/tema/unha";
 import { Button } from "@/components/ui/button";
 import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
 import { getConfigExpediente, type ConfigExpediente } from "@/lib/queries/expediente";
@@ -102,7 +103,7 @@ export function AgendaDoDia({
             className={cn(
               "px-3 py-1.5 rounded-full border text-xs font-medium transition-colors",
               filtro === f.value
-                ? "bg-[#C9A84C] border-[#C9A84C] text-[#0A0A0A]"
+                ? "bg-gold border-gold text-gold-contraste"
                 : "border-border text-muted-foreground hover:text-foreground"
             )}
           >
@@ -175,15 +176,18 @@ export function AgendaDoDia({
                         type="button"
                         onClick={() => onClickAgendamento?.(ag)}
                         className={cn(
-                          "w-full text-left rounded-lg border px-2.5 py-1.5 text-xs transition-opacity hover:opacity-80",
+                          "w-full flex items-center gap-2.5 text-left rounded-lg border px-2.5 py-1.5 text-xs novo:text-sm transition-opacity hover:opacity-80",
                           getStatusColor(ag.status)
                         )}
                       >
-                        <span className="block font-semibold truncate">
-                          {formatTime(ag.data_hora)} {ag.clientes?.nome || "—"}
-                        </span>
-                        <span className="block opacity-80 truncate">
-                          {ag.servicos?.nome || "—"} · {ag.status}
+                        {ag.servicos && <Unha categoria={ag.servicos.categoria} className="w-6 h-9" />}
+                        <span className="min-w-0">
+                          <span className="block font-semibold truncate">
+                            {formatTime(ag.data_hora)} {ag.clientes?.nome || "—"}
+                          </span>
+                          <span className="block opacity-80 truncate">
+                            {ag.servicos?.nome || "—"} · {ag.status}
+                          </span>
                         </span>
                       </button>
                     ))}

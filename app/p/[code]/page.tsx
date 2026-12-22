@@ -1,10 +1,12 @@
 "use client";
 
+import { AvatarProfissional } from "@/components/tema/avatar-profissional";
+import { Unha } from "@/components/tema/unha";
+import { Logo } from "@/components/tema/logo";
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
-  Sparkles,
   Phone,
   CheckCircle2,
   Calendar,
@@ -145,7 +147,7 @@ function PaginaPublicaContent() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 text-[#C9A84C] animate-spin mb-3" />
+        <Loader2 className="w-8 h-8 text-gold animate-spin mb-3" />
         <p className="text-sm text-muted-foreground">
           Carregando informações do profissional...
         </p>
@@ -169,14 +171,14 @@ function PaginaPublicaContent() {
         <div className="mt-6 flex flex-col sm:flex-row gap-3">
           <Link
             href="/buscar"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] transition-all"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-gold hover:bg-gold-light text-gold-contraste transition-all"
           >
             <Search className="w-4 h-4" />
             Digitar outro código
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-semibold text-sm border border-border text-foreground hover:bg-white/5 transition-all"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-semibold text-sm border border-border text-foreground hover:bg-realce/5 transition-all"
           >
             Página Inicial
           </Link>
@@ -191,8 +193,8 @@ function PaginaPublicaContent() {
       <header className="border-b border-border bg-surface/80 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#C9A84C]/15 border border-[#C9A84C]/30 flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-[#C9A84C]" />
+            <div className="w-7 h-7 rounded-lg bg-gold/15 border border-gold/30 novo:bg-transparent novo:border-transparent flex items-center justify-center">
+              <Logo className="w-4 h-4 text-gold" />
             </div>
             <span className="font-bold text-sm text-foreground">
               Studio Manager
@@ -203,7 +205,7 @@ function PaginaPublicaContent() {
             {currentUser ? (
               <Link
                 href="/cliente/agendamentos"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C9A84C]/10 border border-[#C9A84C]/25 text-[#C9A84C] hover:bg-[#C9A84C]/20 transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold/10 border border-gold/25 text-gold hover:bg-gold/20 transition-all"
               >
                 <Calendar className="w-3.5 h-3.5" />
                 <span>Meus Agendamentos</span>
@@ -212,13 +214,13 @@ function PaginaPublicaContent() {
               <div className="flex items-center gap-1.5">
                 <Link
                   href={`/login?next=${encodeURIComponent(`/p/${code}`)}`}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-realce/5 transition-all"
                 >
                   Entrar
                 </Link>
                 <Link
                   href={`/register?tipo=cliente&next=${encodeURIComponent(`/p/${code}`)}`}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] transition-all"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold hover:bg-gold-light text-gold-contraste transition-all"
                 >
                   Cadastre-se
                 </Link>
@@ -226,7 +228,7 @@ function PaginaPublicaContent() {
             )}
             <Link
               href="/buscar"
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-realce/5 transition-all"
               title="Buscar outro código"
             >
               <Search className="w-4 h-4" />
@@ -238,14 +240,12 @@ function PaginaPublicaContent() {
       {/* ── Main Content ── */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-8">
         {/* Profile Banner */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-surface border border-border shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#C9A84C]/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="p-6 sm:p-8 rounded-3xl bg-surface painel-marca border border-border shadow-xl novo:shadow-none relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-80 h-80 bg-gold/5 rounded-full blur-3xl pointer-events-none novo:hidden" />
 
           <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex items-start sm:items-center gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#C9A84C]/15 border border-[#C9A84C]/30 flex items-center justify-center shrink-0">
-                <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-[#C9A84C]" />
-              </div>
+              <AvatarProfissional grande nome={profissional.nome_studio || profissional.nome} />
 
               <div className="space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -258,7 +258,7 @@ function PaginaPublicaContent() {
                   </span>
                 </div>
 
-                {profissao && <p className="text-sm font-medium text-[#C9A84C]">{profissao}</p>}
+                {profissao && <p className="text-sm font-medium text-gold">{profissao}</p>}
                 {profissional.nome_studio && (
                   <p className="text-sm text-muted-foreground">
                     Profissional: <span className="text-foreground">{profissional.nome}</span>
@@ -266,7 +266,7 @@ function PaginaPublicaContent() {
                 )}
 
                 <div className="flex items-center gap-3 pt-1 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1 font-mono font-bold text-[#C9A84C] bg-[#C9A84C]/10 px-2.5 py-0.5 rounded-md border border-[#C9A84C]/20">
+                  <span className="inline-flex items-center gap-1 font-mono font-bold text-gold bg-gold/10 px-2.5 py-0.5 rounded-md border border-gold/20">
                     #{profissional.codigo_profissional}
                   </span>
                   <span>{servicos.length} {servicos.length === 1 ? "serviço cadastrado" : "serviços cadastrados"}</span>
@@ -308,8 +308,8 @@ function PaginaPublicaContent() {
                 className={cn(
                   "px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all duration-150 border",
                   categoriaAtiva === cat
-                    ? "bg-[#C9A84C] text-[#0A0A0A] font-semibold border-[#C9A84C] shadow-md shadow-[#C9A84C]/20"
-                    : "bg-surface border-border text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    ? "bg-gold text-gold-contraste font-semibold border-gold shadow-md shadow-gold/20"
+                    : "bg-surface border-border text-muted-foreground hover:text-foreground hover:bg-realce/5"
                 )}
               >
                 {cat ?? "Todos"}
@@ -328,11 +328,12 @@ function PaginaPublicaContent() {
               {servicosFiltrados.map((s) => (
                 <Card
                   key={s.id}
-                  className="bg-surface border-border hover:border-[#C9A84C]/40 transition-all flex flex-col justify-between"
+                  className="bg-surface border-border hover:border-gold/40 transition-all flex flex-col justify-between"
                 >
                   <CardContent className="p-5 space-y-4">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1">
+                      <Unha categoria={s.categoria} className="w-9 h-[52px]" />
+                      <div className="space-y-1 esmalte:flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
                             className={cn(
@@ -360,12 +361,12 @@ function PaginaPublicaContent() {
                             <p className="text-xs text-muted-foreground line-through">
                               {formatCurrency(s.preco_base)}
                             </p>
-                            <p className="text-lg font-bold text-[#C9A84C]">
+                            <p className="text-lg font-bold text-gold">
                               {formatCurrency(s.preco_promocional)}
                             </p>
                           </>
                         ) : (
-                          <span className="text-lg font-bold text-[#C9A84C]">
+                          <span className="text-lg font-bold text-gold">
                             {formatCurrency(s.preco_base)}
                           </span>
                         )}
@@ -381,7 +382,7 @@ function PaginaPublicaContent() {
                       <Button
                         size="sm"
                         onClick={() => handleOpenAgendamento(s)}
-                        className="h-9 px-4 text-xs font-semibold gap-1.5 shadow-md shadow-[#C9A84C]/20"
+                        className="h-9 px-4 text-xs font-semibold gap-1.5 shadow-md shadow-gold/20"
                       >
                         Agendar Horário
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -405,8 +406,8 @@ function PaginaPublicaContent() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#C9A84C]/15 border border-[#C9A84C]/30 flex items-center justify-center shrink-0">
-                <Lock className="w-5 h-5 text-[#C9A84C]" />
+              <div className="w-10 h-10 rounded-2xl bg-gold/15 border border-gold/30 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5 text-gold" />
               </div>
               <div>
                 <DialogTitle>Cadastro e Login Obrigatórios</DialogTitle>
@@ -427,7 +428,7 @@ function PaginaPublicaContent() {
               </p>
               <div className="flex items-center justify-between text-xs text-muted-foreground mt-1.5 pt-1.5 border-t border-border">
                 <span>Duração: {pendingServico.duracao_minutos ?? 30} min</span>
-                <span className="font-bold text-[#C9A84C]">
+                <span className="font-bold text-gold">
                   {formatCurrency(
                     pendingServico.promocao_ativa && pendingServico.preco_promocional != null
                       ? pendingServico.preco_promocional
@@ -441,7 +442,7 @@ function PaginaPublicaContent() {
           <div className="space-y-2.5 pt-1">
             <Button
               onClick={handleIrParaCadastro}
-              className="w-full gap-2 py-5 font-semibold text-sm shadow-lg shadow-[#C9A84C]/20"
+              className="w-full gap-2 py-5 font-semibold text-sm shadow-lg shadow-gold/20"
             >
               <UserPlus className="w-4 h-4" />
               Criar Cadastro de Cliente
@@ -450,7 +451,7 @@ function PaginaPublicaContent() {
             <Button
               variant="outline"
               onClick={handleIrParaLogin}
-              className="w-full gap-2 py-5 border-border hover:bg-white/5 text-sm"
+              className="w-full gap-2 py-5 border-border hover:bg-realce/5 text-sm"
             >
               <LogIn className="w-4 h-4" />
               Já tenho conta (Fazer Login)
@@ -489,7 +490,7 @@ export default function PaginaPublicaProfissional() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-          <Loader2 className="w-8 h-8 text-[#C9A84C] animate-spin mb-3" />
+          <Loader2 className="w-8 h-8 text-gold animate-spin mb-3" />
           <p className="text-sm text-muted-foreground">Carregando...</p>
         </div>
       }

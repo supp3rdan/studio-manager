@@ -181,7 +181,7 @@ export function IndisponibilidadeModal({ open, onClose }: IndisponibilidadeModal
                         "flex items-center gap-2 p-3 rounded-lg border text-sm font-medium transition-all",
                         field.value === value
                           ? "border-destructive bg-destructive/10 text-destructive"
-                          : "border-border bg-background text-muted-foreground hover:bg-white/5"
+                          : "border-border bg-background text-muted-foreground hover:bg-realce/5"
                       )}
                     >
                       <Icon className="w-4 h-4" />

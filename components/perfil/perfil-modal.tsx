@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -16,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Copy, Check, Sparkles } from "lucide-react";
+import { Loader2, Copy, Check, Palette, Sparkles } from "lucide-react";
 import { updatePerfilAtual } from "@/lib/queries/perfis";
 import { PROFISSOES, getProfissao, suportaProfissoes, unirCategorias } from "@/lib/profissoes";
 import type { Perfil } from "@/types/database";
@@ -117,7 +118,7 @@ export function PerfilModal({
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#C9A84C]" />
+            <Sparkles className="w-5 h-5 text-gold" />
             Configurações do Perfil
           </DialogTitle>
           <DialogDescription>
@@ -126,10 +127,10 @@ export function PerfilModal({
         </DialogHeader>
 
         {perfil?.codigo_profissional && (
-          <div className="p-4 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/25 space-y-2">
+          <div className="p-4 rounded-xl bg-gold/10 border border-gold/25 space-y-2">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-semibold text-[#C9A84C] uppercase tracking-wider">
+                <span className="text-[11px] font-semibold text-gold uppercase tracking-wider">
                   Seu Código de Agendamento
                 </span>
                 <p className="text-2xl font-black text-foreground tracking-widest mt-0.5">
@@ -141,7 +142,7 @@ export function PerfilModal({
                 variant="outline"
                 size="sm"
                 onClick={handleCopyLink}
-                className="gap-1.5 border-[#C9A84C]/40 hover:bg-[#C9A84C]/20"
+                className="gap-1.5 border-gold/40 hover:bg-gold/20"
               >
                 {copied ? (
                   <>
@@ -224,7 +225,7 @@ export function PerfilModal({
               <input
                 type="checkbox"
                 {...register("visivel_na_busca")}
-                className="mt-0.5 h-4 w-4 accent-[#C9A84C]"
+                className="mt-0.5 h-4 w-4 accent-gold"
               />
               <span>
                 Aparecer na lista de profissionais
@@ -234,6 +235,15 @@ export function PerfilModal({
               </span>
             </label>
           )}
+
+          <Link
+            href="/aparencia"
+            onClick={onClose}
+            className="flex items-center gap-2 text-sm font-medium text-gold hover:underline"
+          >
+            <Palette className="w-4 h-4" />
+            Mudar o visual do app
+          </Link>
 
           <DialogFooter className="gap-2 pt-2">
             <Button

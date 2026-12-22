@@ -1,11 +1,12 @@
 "use client";
 
+import { Logo } from "@/components/tema/logo";
 import { useState, useEffect, Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Sparkles, ArrowLeft, Mail, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, ArrowLeft, Mail, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -65,14 +66,14 @@ function RecuperarSenhaContent() {
     <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden py-10">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#C9A84C]/5 blur-[120px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/5 blur-[120px]" />
       </div>
 
       <div className="relative w-full max-w-md px-4">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-4">
-            <Sparkles className="w-8 h-8 text-[#C9A84C]" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gold/10 border border-gold/20 novo:bg-transparent novo:border-transparent mb-4">
+            <Logo className="w-8 h-8 text-gold" />
           </div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">
             Studio Manager
@@ -98,7 +99,7 @@ function RecuperarSenhaContent() {
 
           {submitted ? (
             <div className="text-center space-y-5">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/30 text-[#C9A84C] mx-auto">
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gold/15 border border-gold/30 text-gold mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
 
@@ -113,7 +114,7 @@ function RecuperarSenhaContent() {
 
               <div className="p-3.5 rounded-xl bg-background border border-border text-left">
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  💡 <span className="font-medium text-foreground">Dica:</span> Se não encontrar o e-mail em alguns minutos, verifique sua pasta de <span className="text-[#C9A84C]">Spam</span> ou <span className="text-[#C9A84C]">Lixo Eletrônico</span>.
+                  💡 <span className="font-medium text-foreground">Dica:</span> Se não encontrar o e-mail em alguns minutos, verifique sua pasta de <span className="text-gold">Spam</span> ou <span className="text-gold">Lixo Eletrônico</span>.
                 </p>
               </div>
 
@@ -121,14 +122,14 @@ function RecuperarSenhaContent() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="w-full py-2.5 px-4 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground border border-border hover:border-[#C9A84C]/40 transition-colors"
+                  className="w-full py-2.5 px-4 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground border border-border hover:border-gold/40 transition-colors"
                 >
                   Tentar outro e-mail
                 </button>
 
                 <Link
                   href="/login"
-                  className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] shadow-lg shadow-[#C9A84C]/20"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste shadow-lg shadow-gold/20"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Voltar para o Login
@@ -160,7 +161,7 @@ function RecuperarSenhaContent() {
                     autoComplete="email"
                     placeholder="seuemail@exemplo.com"
                     {...register("email")}
-                    className="w-full pl-10 pr-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    className="w-full pl-10 pr-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5 pointer-events-none" />
                 </div>
@@ -174,7 +175,7 @@ function RecuperarSenhaContent() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-[#C9A84C]/20"
+                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-gold/20"
               >
                 {isLoading ? (
                   <>
@@ -189,7 +190,7 @@ function RecuperarSenhaContent() {
               <div className="pt-2 text-center">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-[#C9A84C] transition-colors font-medium"
+                  className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-gold transition-colors font-medium"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Voltar para o Login
@@ -212,7 +213,7 @@ export default function RecuperarSenhaPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-background">
-          <Loader2 className="w-8 h-8 animate-spin text-[#C9A84C]" />
+          <Loader2 className="w-8 h-8 animate-spin text-gold" />
         </div>
       }
     >

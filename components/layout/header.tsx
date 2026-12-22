@@ -25,6 +25,7 @@ const routeLabels: Record<string, string> = {
   "/servicos": "Serviços",
   "/agendamentos": "Agendamentos",
   "/cliente/agendamentos": "Meus Agendamentos",
+  "/aparencia": "Aparência",
   "/buscar": "Buscar Profissional",
 };
 
@@ -73,17 +74,17 @@ export function Header({ user, onMenuClick }: HeaderProps) {
           {/* Hamburger — mobile only */}
           <button
             onClick={onMenuClick}
-            className="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors"
+            className="md:hidden p-2 rounded-lg hover:bg-realce/5 transition-colors"
             aria-label="Abrir menu"
           >
             <Menu className="w-5 h-5 text-muted-foreground" />
           </button>
           <div>
-            <h1 className="text-base sm:text-lg font-semibold text-foreground leading-tight">
+            <h1 className="text-base novo:max-sm:text-[15px] sm:text-lg font-semibold text-foreground leading-tight">
               {pageTitle}
             </h1>
             {perfil?.nome_studio && (
-              <p className="text-[11px] text-[#C9A84C] hidden sm:block">
+              <p className="text-[11px] text-gold hidden sm:block">
                 {perfil.nome_studio}
               </p>
             )}
@@ -95,7 +96,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
           {perfil?.tipo_usuario === "profissional" &&
             perfil.codigo_profissional && (
               <div className="flex items-center gap-1.5 p-1 rounded-xl bg-background border border-border">
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C9A84C]/10 border border-[#C9A84C]/25 text-[#C9A84C]">
+                <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gold/10 border border-gold/25 text-gold">
                   <Sparkles className="w-3.5 h-3.5 hidden sm:inline" />
                   <span className="text-xs font-mono font-bold tracking-wider">
                     #{perfil.codigo_profissional}
@@ -104,7 +105,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
 
                 <button
                   onClick={handleCopyCode}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-foreground hover:bg-white/5 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-foreground hover:bg-realce/5 transition-colors"
                   title="Copiar link direto para agendamento das clientes"
                 >
                   {copied ? (
@@ -116,7 +117,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-[#C9A84C]" />
+                      <Copy className="w-3.5 h-3.5 text-gold" />
                       <span className="hidden md:inline">Copiar Link</span>
                     </>
                   )}
@@ -128,7 +129,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
           {perfil?.tipo_usuario === "cliente" && (
             <Link
               href="/buscar"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#C9A84C]/10 border border-[#C9A84C]/25 text-[#C9A84C] hover:bg-[#C9A84C]/20 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gold/10 border border-gold/25 text-gold hover:bg-gold/20 transition-all"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Buscar Profissional</span>
@@ -138,11 +139,11 @@ export function Header({ user, onMenuClick }: HeaderProps) {
           {/* Profile pill button to open settings */}
           <button
             onClick={() => setModalOpen(true)}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-background border border-border hover:border-[#C9A84C]/40 transition-colors text-left"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-background border border-border hover:border-gold/40 transition-colors text-left"
             title="Configurações do Perfil"
           >
-            <div className="w-6 h-6 rounded-full bg-[#C9A84C]/20 flex items-center justify-center shrink-0">
-              <UserIcon className="w-3.5 h-3.5 text-[#C9A84C]" />
+            <div className="w-6 h-6 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
+              <UserIcon className="w-3.5 h-3.5 text-gold" />
             </div>
             <div className="hidden sm:block text-left">
               <p className="text-xs font-medium text-foreground max-w-[120px] truncate leading-tight">
@@ -158,7 +159,7 @@ export function Header({ user, onMenuClick }: HeaderProps) {
           {/* Logout */}
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-white/5 transition-all"
+            className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-realce/5 transition-all"
             aria-label="Sair"
           >
             <LogOut className="w-4 h-4" />

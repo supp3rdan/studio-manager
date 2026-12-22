@@ -62,7 +62,7 @@ export function ExpedienteConfig() {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-foreground flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#C9A84C]" />
+            <Clock className="w-4 h-4 text-gold" />
             Expediente
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -79,7 +79,7 @@ export function ExpedienteConfig() {
       {carregando ? (
         <div className="space-y-2">
           {Array.from({ length: 7 }).map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-white/5 animate-pulse" />
+            <div key={i} className="h-10 rounded-lg bg-realce/5 animate-pulse" />
           ))}
         </div>
       ) : (
@@ -100,7 +100,7 @@ export function ExpedienteConfig() {
                       type="checkbox"
                       checked={dia.ativo}
                       onChange={(e) => atualizarDia(d, { ativo: e.target.checked })}
-                      className="h-4 w-4 accent-[#C9A84C]"
+                      className="h-4 w-4 accent-gold"
                     />
                     <span className="text-sm">{NOMES_DIAS[d]}</span>
                   </label>

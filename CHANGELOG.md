@@ -6,6 +6,20 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.17.0] — Dezembro 2026 — Visual à escolha
+
+> Sem migration: a escolha fica em `user_metadata.tema`.
+
+#### Adicionado
+- **Quatro visuais** em Menu → Aparência: Clássico (o original), Argila, Esmalte e Sérum. Cada um tem logo, cores, fontes e formas próprias. A troca recarrega o app e acompanha a conta em qualquer aparelho.
+- Contas criadas antes de 23/12/2026 continuam no Clássico até trocarem. Visitantes e contas novas começam no Argila (`TEMA_PADRAO` em `lib/temas.ts`).
+- Nos visuais novos: atalhos fixos embaixo no celular, esmalte por categoria (Esmalte) e frascos que mostram a ocupação do dia e o faturamento (Sérum).
+
+#### Interno
+- Cores fixas viraram variáveis em `app/temas.css`. Os componentes usam os tokens `text-gold`, `bg-gold`, `text-gold-contraste` e `bg-realce`; não use mais cores em hexadecimal nos componentes.
+
+---
+
 ## [0.16.1] — Dezembro 2026 — Contas de teste fora da lista
 
 > **Requer a migration `016_contas_de_teste.sql`.** Não muda o código do app.

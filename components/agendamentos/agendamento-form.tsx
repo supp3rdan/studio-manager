@@ -285,11 +285,11 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
                         type="button"
                         className={cn(
                           "w-full flex items-center gap-2 px-3 h-10 rounded-lg border border-border bg-background text-sm text-left",
-                          "hover:border-[#C9A84C]/40 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/30 transition-colors",
+                          "hover:border-gold/40 focus:outline-none focus:ring-2 focus:ring-gold/30 transition-colors",
                           !field.value && "text-muted-foreground"
                         )}
                       >
-                        <CalendarIcon className="w-4 h-4 text-[#C9A84C] shrink-0" />
+                        <CalendarIcon className="w-4 h-4 text-gold shrink-0" />
                         <span className="truncate">
                           {field.value
                             ? format(new Date(field.value + "T12:00:00"), "dd/MM/yyyy")

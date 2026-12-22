@@ -10,7 +10,7 @@ const Badge = React.forwardRef<
     className={cn(
       "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors",
       variant === "default"
-        ? "bg-[#C9A84C]/10 text-[#C9A84C] border border-[#C9A84C]/20"
+        ? "bg-gold/10 text-gold border border-gold/20"
         : "border border-border bg-transparent text-muted-foreground",
       className
     )}

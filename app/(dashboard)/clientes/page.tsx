@@ -123,7 +123,7 @@ export default function ClientesPage() {
                 <TableRow key={i}>
                   {Array.from({ length: 4 }).map((_, j) => (
                     <TableCell key={j}>
-                      <div className="h-4 rounded bg-white/5 animate-pulse w-3/4" />
+                      <div className="h-4 rounded bg-realce/5 animate-pulse w-3/4" />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -140,7 +140,7 @@ export default function ClientesPage() {
                   <TableCell className="font-medium text-foreground">
                     <Link
                       href={`/clientes/${cliente.id}`}
-                      className="hover:text-[#C9A84C] hover:underline transition-colors"
+                      className="hover:text-gold hover:underline transition-colors"
                     >
                       {cliente.nome}
                     </Link>

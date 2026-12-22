@@ -1,11 +1,12 @@
 "use client";
 
+import { Logo } from "@/components/tema/logo";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Sparkles, CheckCircle2, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Loader2, CheckCircle2, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -116,14 +117,14 @@ export default function RedefinirSenhaPage() {
     <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden py-10">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#C9A84C]/5 blur-[120px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/5 blur-[120px]" />
       </div>
 
       <div className="relative w-full max-w-md px-4">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-4">
-            <Sparkles className="w-8 h-8 text-[#C9A84C]" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gold/10 border border-gold/20 novo:bg-transparent novo:border-transparent mb-4">
+            <Logo className="w-8 h-8 text-gold" />
           </div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">
             Studio Manager
@@ -137,14 +138,14 @@ export default function RedefinirSenhaPage() {
         <div className="bg-surface border border-border rounded-2xl p-8 shadow-2xl">
           {isVerifying ? (
             <div className="py-12 text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-[#C9A84C] mx-auto" />
+              <Loader2 className="w-8 h-8 animate-spin text-gold mx-auto" />
               <p className="text-xs text-muted-foreground">
                 Validando seu link de acesso seguro...
               </p>
             </div>
           ) : success ? (
             <div className="text-center space-y-5">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/30 text-[#C9A84C] mx-auto">
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gold/15 border border-gold/30 text-gold mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
 
@@ -160,7 +161,7 @@ export default function RedefinirSenhaPage() {
               <div className="pt-2">
                 <Link
                   href="/login"
-                  className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] shadow-lg shadow-[#C9A84C]/20"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste shadow-lg shadow-gold/20"
                 >
                   Fazer Login
                   <ArrowRight className="w-4 h-4" />
@@ -176,7 +177,7 @@ export default function RedefinirSenhaPage() {
 
               <Link
                 href="/recuperar-senha"
-                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] shadow-lg shadow-[#C9A84C]/20"
+                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste shadow-lg shadow-gold/20"
               >
                 Solicitar novo link
               </Link>
@@ -206,7 +207,7 @@ export default function RedefinirSenhaPage() {
                     autoComplete="new-password"
                     placeholder="••••••••"
                     {...register("password")}
-                    className="w-full pl-10 pr-10 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    className="w-full pl-10 pr-10 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5 pointer-events-none" />
                   <button
@@ -242,7 +243,7 @@ export default function RedefinirSenhaPage() {
                     autoComplete="new-password"
                     placeholder="••••••••"
                     {...register("confirmPassword")}
-                    className="w-full pl-10 pr-10 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    className="w-full pl-10 pr-10 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5 pointer-events-none" />
                   <button
@@ -267,7 +268,7 @@ export default function RedefinirSenhaPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-[#C9A84C]/20"
+                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-gold/20"
               >
                 {isLoading ? (
                   <>

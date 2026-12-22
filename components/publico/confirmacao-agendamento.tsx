@@ -74,7 +74,7 @@ export function ConfirmacaoAgendamento({
   return (
     <div className="max-w-md w-full rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-6">
       <div className="text-center space-y-1">
-        <p className="text-xs uppercase tracking-widest text-[#C9A84C]">{agendamento.studio_nome}</p>
+        <p className="text-xs uppercase tracking-widest text-gold">{agendamento.studio_nome}</p>
         <h1 className="text-xl font-bold">
           {agendamento.cliente_primeiro_nome ? `Olá, ${agendamento.cliente_primeiro_nome}!` : "Seu agendamento"}
         </h1>
@@ -82,7 +82,7 @@ export function ConfirmacaoAgendamento({
 
       <div className="rounded-xl border border-border bg-background p-4 space-y-2 text-sm">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-semibold text-[#C9A84C]">{agendamento.servico_nome ?? "Serviço"}</span>
+          <span className="font-semibold text-gold">{agendamento.servico_nome ?? "Serviço"}</span>
           <span className={cn("text-xs px-2 py-0.5 rounded-full border", getStatusColor(status))}>{status}</span>
         </div>
         <p className="flex items-center gap-2 text-foreground">

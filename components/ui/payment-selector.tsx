@@ -62,8 +62,8 @@ export function PaymentSelector({ value, onChange, compact = false }: PaymentSel
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all",
                 isActive
-                  ? "border-[#C9A84C] bg-[#C9A84C] text-[#0A0A0A] shadow-sm shadow-[#C9A84C]/20"
-                  : "border-border bg-background text-muted-foreground hover:border-[#C9A84C]/40 hover:text-foreground"
+                  ? "border-gold bg-gold text-gold-contraste shadow-sm shadow-gold/20"
+                  : "border-border bg-background text-muted-foreground hover:border-gold/40 hover:text-foreground"
               )}
             >
               <span>{emoji}</span>
@@ -80,13 +80,13 @@ export function PaymentSelector({ value, onChange, compact = false }: PaymentSel
           className={cn(
             "flex items-center gap-2 p-2 rounded-lg border transition-all",
             isMixed
-              ? "border-[#C9A84C]/30 bg-[#C9A84C]/5"
+              ? "border-gold/30 bg-gold/5"
               : "border-border bg-background"
           )}
         >
-          {isMixed && <Shuffle className="w-3.5 h-3.5 text-[#C9A84C] shrink-0" />}
+          {isMixed && <Shuffle className="w-3.5 h-3.5 text-gold shrink-0" />}
           {!isMixed && <CreditCard className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
-          <span className={cn("text-xs font-medium flex-1", isMixed ? "text-[#C9A84C]" : "text-foreground")}>
+          <span className={cn("text-xs font-medium flex-1", isMixed ? "text-gold" : "text-foreground")}>
             {isMixed ? `Pagamento misto: ${selected.join(" + ")}` : selected[0]}
           </span>
           <button

@@ -13,8 +13,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { getConfigExpediente, type ConfigExpediente } from "@/lib/queries/expediente";
 import { AgendaDoDia } from "@/components/agendamentos/agenda-do-dia";
-import { FAIXA_PADRAO, horasDaGrade, type FaixaExibicao } from "@/lib/agenda-dia";
+import { FAIXA_PADRAO, horasDaGrade, ocupacaoDoDia, type FaixaExibicao } from "@/lib/agenda-dia";
 import { getFaixaExibicao, salvarFaixaExibicao } from "@/lib/queries/preferencias-agenda";
 import { getStatusColor, cn, getManausDateString, getManausHour, formatTime } from "@/lib/utils";
 import type { Agendamento } from "@/types/database";
@@ -45,6 +46,11 @@ export function CalendarioSemanal({
 
   useEffect(() => {
     getFaixaExibicao().then(setFaixa).catch(() => {}); // sem preferência: 07h às 22h
+  }, []);
+
+  const [expediente, setExpediente] = useState<ConfigExpediente | null>(null);
+  useEffect(() => {
+    getConfigExpediente().then(setExpediente).catch(() => {}); // só alimenta os frascos
   }, []);
 
   const alterarFaixa = async (nova: FaixaExibicao) => {
@@ -110,7 +116,7 @@ export function CalendarioSemanal({
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-medium transition-all",
                 modo === m
-                  ? "bg-[#C9A84C] text-[#0A0A0A]"
+                  ? "bg-gold text-gold-contraste"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -201,16 +207,32 @@ export function CalendarioSemanal({
                   onClick={() => setDiaBase(dia)}
                   className={cn(
                     "rounded-lg border py-1.5 text-center transition-colors",
+                    "esmalte:rounded-[50%_50%_14px_14px/38%_38%_14px_14px] esmalte:pt-3 serum:flex serum:flex-col serum:items-center serum:bg-transparent serum:border-transparent serum:text-foreground",
                     selecionado
-                      ? "bg-[#C9A84C] border-[#C9A84C] text-[#0A0A0A]"
-                      : "border-border bg-surface hover:border-[#C9A84C]/40",
-                    !selecionado && key === hojeKey && "text-[#C9A84C]"
+                      ? "bg-gold border-gold text-gold-contraste"
+                      : "border-border bg-surface hover:border-gold/40",
+                    !selecionado && key === hojeKey && "text-gold"
                   )}
                 >
-                  <span className="block text-[10px] uppercase">
+                  <span
+                    aria-hidden="true"
+                    className="frasco hidden serum:block w-7 h-11 text-[40px]"
+                    style={{
+                      "--nivel": ocupacaoDoDia(key, todosAgendamentos, expediente?.dias),
+                      "--liquido": selecionado ? "#F4A68C" : "#B9CBEA",
+                    } as React.CSSProperties}
+                  />
+                  <span className="block text-[10px] uppercase novo:text-xs novo:normal-case serum:mt-1">
                     {format(dia, "EEEEEE", { locale: ptBR })}
                   </span>
-                  <span className="block text-base font-bold leading-tight">{format(dia, "d")}</span>
+                  <span
+                    className={cn(
+                      "block text-base font-bold leading-tight",
+                      selecionado && "serum:underline serum:decoration-2 serum:underline-offset-4"
+                    )}
+                  >
+                    {format(dia, "d")}
+                  </span>
                 </button>
               );
             })}
@@ -245,14 +267,14 @@ export function CalendarioSemanal({
                   aria-label={`Ver horários de ${format(dia, "EEEE, d 'de' MMMM", { locale: ptBR })}`}
                   onClick={() => abrirDia(dia)}
                   className={cn(
-                    "p-2 text-center border-l border-border transition-colors hover:bg-white/5",
-                    isHoje && "bg-[#C9A84C]/5"
+                    "p-2 text-center border-l border-border transition-colors hover:bg-realce/5",
+                    isHoje && "bg-gold/5"
                   )}
                 >
                   <p
                     className={cn(
                       "text-[11px] font-semibold uppercase",
-                      isHoje ? "text-[#C9A84C]" : "text-muted-foreground"
+                      isHoje ? "text-gold" : "text-muted-foreground"
                     )}
                   >
                     {format(dia, "EEE", { locale: ptBR })}
@@ -260,7 +282,7 @@ export function CalendarioSemanal({
                   <p
                     className={cn(
                       "text-lg font-bold leading-tight",
-                      isHoje ? "text-[#C9A84C]" : "text-foreground"
+                      isHoje ? "text-gold" : "text-foreground"
                     )}
                   >
                     {format(dia, "d")}
@@ -301,7 +323,7 @@ export function CalendarioSemanal({
                     onClick={() => abrirDia(dia)}
                     className={cn(
                       "border-l border-border/40 p-1 space-y-0.5 cursor-pointer",
-                      isHoje && "bg-[#C9A84C]/3"
+                      isHoje && "bg-gold/3"
                     )}
                   >
                     {ags.map((ag) => (
@@ -344,7 +366,7 @@ export function CalendarioSemanal({
       {/* Legenda */}
       <div className="flex flex-wrap gap-3 text-xs text-muted-foreground pt-1">
         <span className="flex items-center gap-1.5">
-          <CalendarDays className="w-3.5 h-3.5 text-[#C9A84C]" />
+          <CalendarDays className="w-3.5 h-3.5 text-gold" />
           Toque em um dia para ver os horários dele, ou em um agendamento para editar
         </span>
       </div>

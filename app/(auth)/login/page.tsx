@@ -1,12 +1,13 @@
 "use client";
 
+import { Logo } from "@/components/tema/logo";
 import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Calendar } from "lucide-react";
+import { Loader2, Calendar } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
@@ -91,14 +92,14 @@ function LoginFormContent() {
     <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden py-10">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#C9A84C]/5 blur-[120px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/5 blur-[120px]" />
       </div>
 
       <div className="relative w-full max-w-md px-4">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-4">
-            <Sparkles className="w-8 h-8 text-[#C9A84C]" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gold/10 border border-gold/20 novo:bg-transparent novo:border-transparent mb-4">
+            <Logo className="w-8 h-8 text-gold" />
           </div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">
             Studio Manager
@@ -112,10 +113,10 @@ function LoginFormContent() {
         <div className="bg-surface border border-border rounded-2xl p-8 shadow-2xl space-y-6">
           {/* Banner de aviso se veio do fluxo de agendamento */}
           {isAgendamentoFlow && (
-            <div className="p-3.5 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/25 flex items-start gap-3">
-              <Calendar className="w-5 h-5 text-[#C9A84C] shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-gold/10 border border-gold/25 flex items-start gap-3">
+              <Calendar className="w-5 h-5 text-gold shrink-0 mt-0.5" />
               <div className="text-xs text-foreground">
-                <p className="font-semibold text-[#C9A84C]">Identificação necessária</p>
+                <p className="font-semibold text-gold">Identificação necessária</p>
                 <p className="text-muted-foreground mt-0.5">
                   Entre com sua conta de cliente para prosseguir com seu agendamento.
                 </p>
@@ -137,7 +138,7 @@ function LoginFormContent() {
                 autoComplete="email"
                 placeholder="seuemail@exemplo.com"
                 {...register("email")}
-                className="w-full px-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                className="w-full px-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
               />
               {errors.email && (
                 <p className="mt-1.5 text-xs text-destructive">
@@ -156,7 +157,7 @@ function LoginFormContent() {
                 </label>
                 <Link
                   href="/recuperar-senha"
-                  className="text-xs text-[#C9A84C] hover:underline font-medium"
+                  className="text-xs text-gold hover:underline font-medium"
                 >
                   Esqueci minha senha
                 </Link>
@@ -167,7 +168,7 @@ function LoginFormContent() {
                 autoComplete="current-password"
                 placeholder="••••••••"
                 {...register("password")}
-                className="w-full px-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                className="w-full px-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
               />
               {errors.password && (
                 <p className="mt-1.5 text-xs text-destructive">
@@ -179,7 +180,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-[#C9A84C]/20"
+              className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-gold/20"
             >
               {isLoading ? (
                 <>
@@ -196,7 +197,7 @@ function LoginFormContent() {
             Não tem uma conta?{" "}
             <Link
               href={registerLink}
-              className="text-[#C9A84C] hover:underline font-medium"
+              className="text-gold hover:underline font-medium"
             >
               Criar conta de cliente
             </Link>
@@ -216,7 +217,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-[#C9A84C] animate-spin" />
+          <Loader2 className="w-8 h-8 text-gold animate-spin" />
         </div>
       }
     >

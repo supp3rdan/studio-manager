@@ -34,6 +34,7 @@ import { CategoriasModal } from "@/components/servicos/categorias-modal";
 import { ModelosModal } from "@/components/servicos/modelos-modal";
 import { categoriasDoPerfil, getProfissao, suportaProfissoes } from "@/lib/profissoes";
 import { usePerfil } from "@/lib/use-perfil";
+import { Unha } from "@/components/tema/unha";
 import { ServicoForm } from "@/components/servicos/servico-form";
 import { IndisponibilidadeModal } from "@/components/servicos/indisponibilidade-modal";
 import { ExpedienteConfig } from "@/components/servicos/expediente-config";
@@ -237,8 +238,8 @@ export default function ServicosPage() {
         <>
           {/* Duração padrão global */}
           <div className="flex items-center gap-3 p-4 rounded-xl border border-border bg-surface">
-            <div className="w-8 h-8 rounded-lg bg-[#C9A84C]/10 border border-[#C9A84C]/20 flex items-center justify-center">
-              <Timer className="w-4 h-4 text-[#C9A84C]" />
+            <div className="w-8 h-8 rounded-lg bg-gold/10 border border-gold/20 flex items-center justify-center">
+              <Timer className="w-4 h-4 text-gold" />
             </div>
             <div className="flex-1">
               <p className="text-sm font-medium text-foreground">Duração padrão dos atendimentos</p>
@@ -271,7 +272,7 @@ export default function ServicosPage() {
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-[#C9A84C]">{duracaoPadrao} min</span>
+                <span className="text-sm font-bold text-gold">{duracaoPadrao} min</span>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -286,9 +287,9 @@ export default function ServicosPage() {
 
           {/* Controle global de promoções */}
           {temPrecoPromocional && (
-            <div className="flex items-center justify-between p-4 rounded-xl border border-[#C9A84C]/20 bg-[#C9A84C]/5">
+            <div className="flex items-center justify-between p-4 rounded-xl border border-gold/20 bg-gold/5">
               <div className="flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#C9A84C]" />
+                <Tag className="w-4 h-4 text-gold" />
                 <div>
                   <p className="text-sm font-medium text-foreground">Promoções</p>
                   <p className="text-xs text-muted-foreground">
@@ -336,6 +337,7 @@ export default function ServicosPage() {
               return (
                 <div key={categoria} className="space-y-3">
                   <div className="flex items-center gap-2">
+                    <Unha categoria={categoria} className="w-5 h-7" />
                     <span className={cn("text-xs font-semibold px-2.5 py-1 rounded-full border", getCategoriaColor(categoria))}>
                       {categoria}
                     </span>
@@ -348,12 +350,12 @@ export default function ServicosPage() {
                     {items.map((servico) => (
                       <div
                         key={servico.id}
-                        className="group relative bg-surface border border-border rounded-xl p-4 hover:border-[#C9A84C]/30 transition-colors"
+                        className="group relative bg-surface border border-border rounded-xl p-4 hover:border-gold/30 transition-colors"
                       >
                         {/* Badge de promoção */}
                         {servico.promocao_ativa && (
                           <div className="absolute top-3 right-3">
-                            <span className="flex items-center gap-1 text-xs font-semibold text-[#C9A84C] bg-[#C9A84C]/10 border border-[#C9A84C]/20 px-2 py-0.5 rounded-full">
+                            <span className="flex items-center gap-1 text-xs font-semibold text-gold bg-gold/10 border border-gold/20 px-2 py-0.5 rounded-full">
                               <Star className="w-3 h-3" />
                               Promo Ativa
                             </span>
@@ -379,13 +381,13 @@ export default function ServicosPage() {
                               <p className="text-xs text-muted-foreground line-through">
                                 {formatCurrency(servico.preco_base)}
                               </p>
-                              <p className="text-xl font-bold text-[#C9A84C]">
+                              <p className="text-xl font-bold text-gold">
                                 {formatCurrency(servico.preco_promocional)}
                               </p>
                             </>
                           ) : (
                             <>
-                              <p className="text-xl font-bold text-[#C9A84C]">
+                              <p className="text-xl font-bold text-gold">
                                 {formatCurrency(servico.preco_base)}
                               </p>
                               {servico.preco_promocional != null && (
@@ -413,8 +415,8 @@ export default function ServicosPage() {
                               className={cn(
                                 "h-7 px-2 rounded-md text-xs font-medium flex items-center gap-1 transition-colors",
                                 servico.promocao_ativa
-                                  ? "bg-[#C9A84C]/15 text-[#C9A84C] hover:bg-[#C9A84C]/25"
-                                  : "bg-muted/20 text-muted-foreground hover:bg-[#C9A84C]/10 hover:text-[#C9A84C]"
+                                  ? "bg-gold/15 text-gold hover:bg-gold/25"
+                                  : "bg-muted/20 text-muted-foreground hover:bg-gold/10 hover:text-gold"
                               )}
                             >
                               {servico.promocao_ativa ? (

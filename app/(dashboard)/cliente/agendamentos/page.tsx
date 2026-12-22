@@ -127,8 +127,8 @@ export default function ClienteAgendamentosPage() {
 
       {/* Aviso sobre política de cancelamento */}
       {agendamentos.some((ag) => ["Agendado", "Confirmado"].includes(ag.status)) && (
-        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#C9A84C]/8 border border-[#C9A84C]/20 text-sm">
-          <Clock className="w-4 h-4 text-[#C9A84C] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-gold/8 border border-gold/20 text-sm">
+          <Clock className="w-4 h-4 text-gold shrink-0 mt-0.5" />
           <p className="text-muted-foreground">
             <span className="text-foreground font-medium">Política de cancelamento:</span>{" "}
             Você pode remarcar ou cancelar agendamentos com mais de <strong className="text-foreground">2 horas</strong> de antecedência diretamente pelo app.
@@ -141,7 +141,7 @@ export default function ClienteAgendamentosPage() {
       {listaEspera.length > 0 && (
         <div className="rounded-xl border border-border bg-surface p-4 space-y-2">
           <p className="text-sm font-medium text-foreground flex items-center gap-2">
-            <Hourglass className="w-4 h-4 text-[#C9A84C]" />
+            <Hourglass className="w-4 h-4 text-gold" />
             Minha lista de espera
           </p>
           <p className="text-xs text-muted-foreground">Quando abrir um horário, aparece aqui o aviso &quot;abriu vaga&quot; e o profissional também pode te chamar no WhatsApp.</p>
@@ -186,7 +186,7 @@ export default function ClienteAgendamentosPage() {
                 <TableRow key={i}>
                   {Array.from({ length: 7 }).map((_, j) => (
                     <TableCell key={j}>
-                      <div className="h-4 rounded bg-white/5 animate-pulse w-3/4" />
+                      <div className="h-4 rounded bg-realce/5 animate-pulse w-3/4" />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -194,7 +194,7 @@ export default function ClienteAgendamentosPage() {
             ) : agendamentos.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="text-center py-14 text-muted-foreground">
-                  <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-30 text-[#C9A84C]" />
+                  <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-30 text-gold" />
                   <p className="text-base font-semibold text-foreground">
                     Nenhum agendamento encontrado
                   </p>
@@ -240,7 +240,7 @@ export default function ClienteAgendamentosPage() {
                         {ag.servicos?.nome ?? "—"}
                       </span>
                     </TableCell>
-                    <TableCell className="text-sm font-semibold text-[#C9A84C]">
+                    <TableCell className="text-sm font-semibold text-gold">
                       {formatCurrency(ag.valor_final)}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
@@ -263,7 +263,7 @@ export default function ClienteAgendamentosPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 gap-1.5 text-xs border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C]/10"
+                            className="h-8 gap-1.5 text-xs border-gold/40 text-gold hover:bg-gold/10"
                             onClick={() => setRemarcando(ag)}
                           >
                             <CalendarClock className="w-3.5 h-3.5" />
@@ -306,7 +306,7 @@ export default function ClienteAgendamentosPage() {
                                       </strong>.
                                     </p>
                                     <p className="text-xs">{formatDateTime(ag.data_hora)}</p>
-                                    <p className="text-xs text-[#C9A84C]">
+                                    <p className="text-xs text-gold">
                                       O horário ficará disponível para outros clientes.
                                     </p>
                                   </div>

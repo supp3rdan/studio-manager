@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { User } from "@supabase/supabase-js";
 import { Sidebar } from "@/components/layout/sidebar";
+import { MenuInferior } from "@/components/layout/menu-inferior";
 import { Header } from "@/components/layout/header";
 
 interface AppShellProps {
@@ -27,6 +28,7 @@ export function AppShell({ user, children }: AppShellProps) {
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           {children}
         </main>
+        <MenuInferior />
       </div>
     </div>
   );

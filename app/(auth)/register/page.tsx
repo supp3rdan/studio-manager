@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/tema/logo";
 import { Suspense, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
@@ -8,7 +9,6 @@ import { z } from "zod";
 import { toast } from "sonner";
 import {
   Loader2,
-  Sparkles,
   UserPlus,
   CheckCircle,
   Briefcase,
@@ -158,14 +158,14 @@ function RegisterFormContent() {
     <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden py-12 px-4">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#C9A84C]/5 blur-[120px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/5 blur-[120px]" />
       </div>
 
       <div className="relative w-full max-w-lg">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-4">
-            <Sparkles className="w-8 h-8 text-[#C9A84C]" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gold/10 border border-gold/20 novo:bg-transparent novo:border-transparent mb-4">
+            <Logo className="w-8 h-8 text-gold" />
           </div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">
             Studio Manager
@@ -179,10 +179,10 @@ function RegisterFormContent() {
         <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
           {/* Banner de aviso se veio do agendamento */}
           {isAgendamentoFlow && (
-            <div className="p-3.5 rounded-xl bg-[#C9A84C]/10 border border-[#C9A84C]/25 flex items-start gap-3">
-              <Calendar className="w-5 h-5 text-[#C9A84C] shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-gold/10 border border-gold/25 flex items-start gap-3">
+              <Calendar className="w-5 h-5 text-gold shrink-0 mt-0.5" />
               <div className="text-xs text-foreground">
-                <p className="font-semibold text-[#C9A84C]">Cadastro de cliente para agendamento</p>
+                <p className="font-semibold text-gold">Cadastro de cliente para agendamento</p>
                 <p className="text-muted-foreground mt-0.5">
                   Preencha seus dados para criar sua conta de cliente e agendar seu horário.
                 </p>
@@ -205,7 +205,7 @@ function RegisterFormContent() {
               </p>
               <Link
                 href={loginLink}
-                className="inline-flex items-center justify-center w-full py-3 px-6 rounded-lg font-semibold text-sm bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] transition-all duration-200 mt-2 shadow-lg shadow-[#C9A84C]/20"
+                className="inline-flex items-center justify-center w-full py-3 px-6 rounded-lg font-semibold text-sm bg-gold hover:bg-gold-light text-gold-contraste transition-all duration-200 mt-2 shadow-lg shadow-gold/20"
               >
                 Ir para o login
               </Link>
@@ -225,15 +225,15 @@ function RegisterFormContent() {
                     className={cn(
                       "flex flex-col items-center justify-center p-3.5 rounded-xl border text-sm font-medium transition-all text-center",
                       tipoUsuario === "cliente"
-                        ? "border-[#C9A84C] bg-[#C9A84C]/10 text-foreground ring-1 ring-[#C9A84C]"
-                        : "border-border bg-background text-muted-foreground hover:bg-white/5"
+                        ? "border-gold bg-gold/10 text-foreground ring-1 ring-gold"
+                        : "border-border bg-background text-muted-foreground hover:bg-realce/5"
                     )}
                   >
                     <Heart
                       className={cn(
                         "w-5 h-5 mb-1.5",
                         tipoUsuario === "cliente"
-                          ? "text-[#C9A84C]"
+                          ? "text-gold"
                           : "text-muted-foreground"
                       )}
                     />
@@ -249,15 +249,15 @@ function RegisterFormContent() {
                     className={cn(
                       "flex flex-col items-center justify-center p-3.5 rounded-xl border text-sm font-medium transition-all text-center",
                       tipoUsuario === "profissional"
-                        ? "border-[#C9A84C] bg-[#C9A84C]/10 text-foreground ring-1 ring-[#C9A84C]"
-                        : "border-border bg-background text-muted-foreground hover:bg-white/5"
+                        ? "border-gold bg-gold/10 text-foreground ring-1 ring-gold"
+                        : "border-border bg-background text-muted-foreground hover:bg-realce/5"
                     )}
                   >
                     <Briefcase
                       className={cn(
                         "w-5 h-5 mb-1.5",
                         tipoUsuario === "profissional"
-                          ? "text-[#C9A84C]"
+                          ? "text-gold"
                           : "text-muted-foreground"
                       )}
                     />
@@ -282,7 +282,7 @@ function RegisterFormContent() {
                   type="text"
                   placeholder="Seu nome completo"
                   {...register("nome")}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                 />
                 {errors.nome && (
                   <p className="mt-1 text-xs text-destructive">
@@ -304,7 +304,7 @@ function RegisterFormContent() {
                   type="tel"
                   placeholder="(99) 99999-9999"
                   {...register("whatsapp")}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                 />
                 {errors.whatsapp && (
                   <p className="mt-1 text-xs text-destructive">
@@ -322,7 +322,7 @@ function RegisterFormContent() {
                   <select
                     id="profissao"
                     {...register("profissao")}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   >
                     <option value="" disabled>Escolha...</option>
                     {PROFISSOES.map((p) => (
@@ -339,7 +339,7 @@ function RegisterFormContent() {
                       placeholder="Qual é a sua profissão?"
                       maxLength={60}
                       {...register("profissao_personalizada")}
-                      className="mt-2 w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                      className="mt-2 w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                     />
                   )}
                   {profissaoEscolhida === "outro" && errors.profissao_personalizada && (
@@ -364,7 +364,7 @@ function RegisterFormContent() {
                     type="text"
                     placeholder={`Ex: ${profissao.exemploNegocio}`}
                     {...register("nome_studio")}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                 </div>
               )}
@@ -383,7 +383,7 @@ function RegisterFormContent() {
                   autoComplete="email"
                   placeholder="seuemail@exemplo.com"
                   {...register("email")}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                 />
                 {errors.email && (
                   <p className="mt-1 text-xs text-destructive">
@@ -407,7 +407,7 @@ function RegisterFormContent() {
                     autoComplete="new-password"
                     placeholder="Mínimo 8 caracteres"
                     {...register("password")}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   {errors.password && (
                     <p className="mt-1 text-xs text-destructive">
@@ -429,7 +429,7 @@ function RegisterFormContent() {
                     autoComplete="new-password"
                     placeholder="Repita a senha"
                     {...register("confirmPassword")}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-colors text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   {errors.confirmPassword && (
                     <p className="mt-1 text-xs text-destructive">
@@ -447,7 +447,7 @@ function RegisterFormContent() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-[#C9A84C]/20 mt-2"
+                className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-gold/20 mt-2"
               >
                 {isLoading ? (
                   <>
@@ -468,7 +468,7 @@ function RegisterFormContent() {
                 Já tem uma conta?{" "}
                 <Link
                   href={loginLink}
-                  className="text-[#C9A84C] hover:underline font-medium"
+                  className="text-gold hover:underline font-medium"
                 >
                   Fazer login
                 </Link>
@@ -490,7 +490,7 @@ export default function RegisterPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-background flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-[#C9A84C] animate-spin" />
+          <Loader2 className="w-8 h-8 text-gold animate-spin" />
         </div>
       }
     >

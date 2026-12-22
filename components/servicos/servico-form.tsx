@@ -211,10 +211,10 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
           </div>
 
           {/* Preço Promocional */}
-          <div className="p-3 rounded-xl border border-[#C9A84C]/20 bg-[#C9A84C]/5 space-y-3">
+          <div className="p-3 rounded-xl border border-gold/20 bg-gold/5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#C9A84C]" />
+                <Tag className="w-4 h-4 text-gold" />
                 <span className="text-sm font-medium text-foreground">Preço Promocional</span>
               </div>
               <Controller
@@ -225,7 +225,7 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
                     type="button"
                     onClick={() => field.onChange(!field.value)}
                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                      field.value ? "bg-[#C9A84C]" : "bg-muted-foreground/30"
+                      field.value ? "bg-gold" : "bg-muted-foreground/30"
                     }`}
                   >
                     <span
@@ -258,7 +258,7 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
             </div>
 
             {watchPromocaoAtiva && (
-              <p className="text-xs text-[#C9A84C]">
+              <p className="text-xs text-gold">
                 ✦ Promoção ativa — clientes verão o preço promocional ao agendar.
               </p>
             )}

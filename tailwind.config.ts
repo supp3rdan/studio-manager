@@ -1,4 +1,17 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+
+const token = (nome: string) => `rgb(var(--${nome}) / <alpha-value>)`;
+
+const avisos = Object.fromEntries(
+  [
+    "emerald", "red", "orange", "amber", "blue", "purple", "pink",
+    "teal", "sky", "lime", "violet", "rose", "cyan",
+  ].map((cor) => [cor, { 400: token(`aviso-${cor}`) } as Record<number, string>])
+);
+avisos.emerald[300] = token("aviso-emerald-300");
+avisos.amber[300] = token("aviso-amber-300");
+avisos.amber[200] = token("aviso-amber-200");
 
 const config: Config = {
   darkMode: ["class"],
@@ -51,20 +64,29 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // Custom Dark & Gold palette
+        // Cor de destaque do tema (dourado no Clássico); valores em app/temas.css
         gold: {
-          DEFAULT: "#C9A84C",
-          light: "#E8C97A",
-          muted: "#7A6030",
-          dark: "#4A3A1A",
+          DEFAULT: token("ouro"),
+          light: token("ouro-claro"),
+          contraste: token("ouro-contraste"),
         },
-        surface: "#111111",
-        "surface-2": "#1A1A1A",
+        acento: token("acento"),
+        realce: token("realce"),
+        surface: token("superficie"),
+        "surface-2": token("superficie-2"),
+      },
+      // Só para texto: em fundo claro as cores precisam ser mais escuras
+      textColor: {
+        gold: { DEFAULT: token("ouro-texto"), contraste: token("ouro-contraste") },
+        ...avisos,
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        sm: "var(--raio-sm)",
+        md: "var(--raio-md)",
+        lg: "var(--raio-lg)",
+        xl: "var(--raio-xl)",
+        "2xl": "var(--raio-2xl)",
+        "3xl": "var(--raio-3xl)",
       },
       keyframes: {
         "accordion-down": {
@@ -86,11 +108,21 @@ const config: Config = {
         shimmer: "shimmer 2s ease-in-out infinite",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        sans: ["var(--fonte-texto)", "system-ui", "sans-serif"],
+        mono: ["var(--fonte-mono)"],
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // argila:, esmalte:, serum: e novo: (qualquer tema que não seja o Clássico)
+    plugin(({ addVariant }) => {
+      for (const tema of ["argila", "esmalte", "serum"]) {
+        addVariant(tema, `html[data-tema="${tema}"] &`);
+      }
+      addVariant("novo", 'html:not([data-tema="classico"]) &');
+    }),
+  ],
 };
 
 export default config;

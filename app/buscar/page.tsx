@@ -1,9 +1,10 @@
 "use client";
 
+import { Logo } from "@/components/tema/logo";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Sparkles, Search, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
+import { Search, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { ListaProfissionais } from "@/components/publico/lista-profissionais";
 import { getProfissionalByCodigo } from "@/lib/queries/perfis";
@@ -78,7 +79,7 @@ export default function BuscarProfissionalPage() {
     <div className="min-h-screen flex flex-col items-center bg-background relative overflow-hidden px-4 py-8">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#C9A84C]/5 blur-[120px]" />
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/5 blur-[120px]" />
       </div>
 
       <div className="relative w-full max-w-lg">
@@ -95,8 +96,8 @@ export default function BuscarProfissionalPage() {
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-4">
-            <Sparkles className="w-8 h-8 text-[#C9A84C]" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gold/10 border border-gold/20 novo:bg-transparent novo:border-transparent mb-4">
+            <Logo className="w-8 h-8 text-gold" />
           </div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">
             Encontre seu profissional
@@ -127,7 +128,7 @@ export default function BuscarProfissionalPage() {
                   placeholder="0000"
                   value={codigo}
                   onChange={(e) => handleInputChange(e.target.value)}
-                  className="w-48 text-center text-3xl font-mono font-black tracking-[0.5em] px-4 py-3 rounded-2xl bg-background border-2 border-[#C9A84C]/40 text-[#C9A84C] placeholder:text-muted-foreground/30 focus:outline-none focus:ring-4 focus:ring-[#C9A84C]/20 focus:border-[#C9A84C] transition-all"
+                  className="w-48 text-center text-3xl font-mono font-black tracking-[0.5em] px-4 py-3 rounded-2xl bg-background border-2 border-gold/40 text-gold placeholder:text-muted-foreground/30 focus:outline-none focus:ring-4 focus:ring-gold/20 focus:border-gold transition-all"
                 />
               </div>
 
@@ -139,7 +140,7 @@ export default function BuscarProfissionalPage() {
             <button
               type="submit"
               disabled={isLoading || codigo.length !== 4}
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl font-semibold text-sm transition-all duration-200 bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-[#C9A84C]/20"
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-gold/20"
             >
               {isLoading ? (
                 <>
@@ -157,11 +158,11 @@ export default function BuscarProfissionalPage() {
           </form>
 
           <div className="pt-4 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-            <Link href="/register" className="hover:text-[#C9A84C] transition-colors">
+            <Link href="/register" className="hover:text-gold transition-colors">
               Criar uma conta
             </Link>
             <span>·</span>
-            <Link href="/login" className="hover:text-[#C9A84C] transition-colors">
+            <Link href="/login" className="hover:text-gold transition-colors">
               Já sou cadastrado
             </Link>
           </div>

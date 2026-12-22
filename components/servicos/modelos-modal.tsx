@@ -116,13 +116,13 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
             {itens.map((item, i) => (
               <li
                 key={item.nome}
-                className={cn("rounded-lg border p-3", item.marcado ? "border-[#C9A84C]/50 bg-[#C9A84C]/5" : "border-border")}
+                className={cn("rounded-lg border p-3", item.marcado ? "border-gold/50 bg-gold/5" : "border-border")}
               >
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox" checked={item.marcado}
                     onChange={(e) => alterar(i, { marcado: e.target.checked })}
-                    className="h-4 w-4 accent-[#C9A84C]"
+                    className="h-4 w-4 accent-gold"
                   />
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-medium">{item.nome}</span>

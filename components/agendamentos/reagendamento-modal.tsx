@@ -145,7 +145,7 @@ export function ReagendamentoModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-[#C9A84C]" />
+            <Clock className="w-5 h-5 text-gold" />
             Reagendar Atendimento
           </DialogTitle>
           <DialogDescription>
@@ -165,7 +165,7 @@ export function ReagendamentoModal({
               ? agendamento.profissional?.nome_studio || agendamento.profissional?.nome || "Studio"
               : agendamento.clientes?.nome || "Cliente"}
             {agendamento.servicos?.nome && (
-              <span className="text-[#C9A84C]"> · {agendamento.servicos.nome}</span>
+              <span className="text-gold"> · {agendamento.servicos.nome}</span>
             )}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">

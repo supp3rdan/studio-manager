@@ -82,7 +82,7 @@ export default function ClienteDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="h-8 w-40 bg-white/5 rounded animate-pulse" />
+        <div className="h-8 w-40 bg-realce/5 rounded animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="h-44 bg-surface rounded-xl border border-border animate-pulse" />
           <div className="md:col-span-2 h-64 bg-surface rounded-xl border border-border animate-pulse" />
@@ -103,7 +103,7 @@ export default function ClienteDetailPage() {
       <div className="flex items-center justify-between">
         <Link
           href="/clientes"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-[#C9A84C] transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-gold transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Voltar para Clientes
@@ -118,8 +118,8 @@ export default function ClienteDetailPage() {
         {/* Client Profile Card */}
         <Card className="bg-surface border-border">
           <CardHeader>
-            <div className="w-14 h-14 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 flex items-center justify-center mb-2">
-              <User className="w-7 h-7 text-[#C9A84C]" />
+            <div className="w-14 h-14 rounded-2xl bg-gold/10 border border-gold/20 flex items-center justify-center mb-2">
+              <User className="w-7 h-7 text-gold" />
             </div>
             <CardTitle className="text-xl text-foreground">
               {cliente.nome}
@@ -141,7 +141,7 @@ export default function ClienteDetailPage() {
                 </a>
               ) : (
                 <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-[#C9A84C]" />
+                  <Phone className="w-4 h-4 text-gold" />
                   Não informado
                 </p>
               )}
@@ -163,7 +163,7 @@ export default function ClienteDetailPage() {
               </div>
               <div className="p-3 bg-background rounded-lg border border-border">
                 <span className="text-xs text-muted-foreground">Total Investido</span>
-                <p className="text-lg font-bold text-[#C9A84C] mt-0.5">
+                <p className="text-lg font-bold text-gold mt-0.5">
                   {formatCurrency(totalGasto)}
                 </p>
               </div>
@@ -176,7 +176,7 @@ export default function ClienteDetailPage() {
           {tipoFicha && <FichaCliente clienteId={cliente.id} tipo={tipoFicha} />}
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-[#C9A84C]" />
+              <Calendar className="w-5 h-5 text-gold" />
               Histórico de Atendimentos
             </h3>
             <span className="text-xs text-muted-foreground">
@@ -216,7 +216,7 @@ export default function ClienteDetailPage() {
                       <TableCell className="text-sm">
                         {ag.servicos?.nome ?? "—"}
                       </TableCell>
-                      <TableCell className="text-sm font-semibold text-[#C9A84C]">
+                      <TableCell className="text-sm font-semibold text-gold">
                         {formatCurrency(ag.valor_final)}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
