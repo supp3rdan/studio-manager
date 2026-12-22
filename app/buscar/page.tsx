@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Sparkles, Search, ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { ListaProfissionais } from "@/components/publico/lista-profissionais";
 import { getProfissionalByCodigo } from "@/lib/queries/perfis";
 
 export default function BuscarProfissionalPage() {
@@ -62,14 +63,25 @@ export default function BuscarProfissionalPage() {
     }
   };
 
+  // Código digitado na página inicial (/buscar?codigo=1234)
+  const codigoDaUrlLido = useRef(false);
+  useEffect(() => {
+    if (codigoDaUrlLido.current) return;
+    codigoDaUrlLido.current = true;
+    const daUrl = new URLSearchParams(window.location.search).get("codigo");
+    if (daUrl) handleInputChange(daUrl);
+    // só na abertura da página
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background relative overflow-hidden px-4">
+    <div className="min-h-screen flex flex-col items-center bg-background relative overflow-hidden px-4 py-8">
       {/* Background glow */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#C9A84C]/5 blur-[120px]" />
       </div>
 
-      <div className="relative w-full max-w-md">
+      <div className="relative w-full max-w-lg">
         {/* Back navigation */}
         <div className="mb-6">
           <Link
@@ -82,20 +94,20 @@ export default function BuscarProfissionalPage() {
         </div>
 
         {/* Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#C9A84C]/10 border border-[#C9A84C]/20 mb-4">
             <Sparkles className="w-8 h-8 text-[#C9A84C]" />
           </div>
           <h1 className="text-2xl font-bold text-foreground tracking-tight">
-            Buscar Profissional
+            Encontre seu profissional
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Digite o código de 4 números fornecido pelo seu profissional
+            Use o código de 4 números ou escolha na lista
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
+        <div className="bg-surface border border-border rounded-2xl p-6 shadow-2xl text-center space-y-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label
@@ -112,7 +124,6 @@ export default function BuscarProfissionalPage() {
                   inputMode="numeric"
                   pattern="[0-9]*"
                   maxLength={4}
-                  autoFocus
                   placeholder="0000"
                   value={codigo}
                   onChange={(e) => handleInputChange(e.target.value)}
@@ -156,7 +167,11 @@ export default function BuscarProfissionalPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-muted-foreground mt-6">
+        <div className="mt-8">
+          <ListaProfissionais />
+        </div>
+
+        <p className="text-center text-xs text-muted-foreground mt-8">
           Studio Manager · Conectando você aos melhores profissionais
         </p>
       </div>

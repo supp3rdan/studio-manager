@@ -48,6 +48,8 @@ export interface Perfil {
   profissao_personalizada?: string | null;
   /** null = categorias padrão da profissão */
   categorias?: string[] | null;
+  /** undefined = migration 015 pendente */
+  visivel_na_busca?: boolean;
   criado_em: string;
   atualizado_em: string;
 }

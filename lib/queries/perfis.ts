@@ -51,7 +51,7 @@ export async function getPerfilAtual(): Promise<Perfil | null> {
 }
 
 export async function updatePerfilAtual(
-  payload: Partial<Pick<Perfil, "nome" | "whatsapp" | "nome_studio" | "profissao" | "profissao_personalizada" | "categorias">>
+  payload: Partial<Pick<Perfil, "nome" | "whatsapp" | "nome_studio" | "profissao" | "profissao_personalizada" | "categorias" | "visivel_na_busca">>
 ): Promise<Perfil> {
   const supabase = createClient();
   const {
@@ -96,6 +96,25 @@ export async function getProfissionalByCodigo(
 
   if (error || !data) return null;
   return data as Perfil;
+}
+
+export interface ProfissionalLista {
+  codigo_profissional: string;
+  nome: string;
+  nome_studio: string | null;
+  profissao: string | null;
+  profissao_personalizada: string | null;
+  categorias: string[];
+  total_servicos: number;
+}
+
+/** Vitrine pública (sem e-mail nem WhatsApp). null = migration 015 pendente. */
+export async function listarProfissionais(): Promise<ProfissionalLista[] | null> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc("listar_profissionais");
+  if (error?.code === "PGRST202") return null; // função ainda não existe
+  if (error) throw error;
+  return (data as ProfissionalLista[]) ?? [];
 }
 
 export async function getServicosDoProfissional(

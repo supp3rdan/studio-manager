@@ -26,6 +26,7 @@ const schema = z.object({
   nome_studio: z.string().optional().nullable(),
   whatsapp: z.string().optional().nullable(),
   profissao: z.string(),
+  visivel_na_busca: z.boolean(),
   profissao_personalizada: z.string().max(60, "Use até 60 caracteres").optional(),
 }).refine((d) => d.profissao !== "outro" || !!d.profissao_personalizada?.trim(), {
   message: "Informe sua profissão",
@@ -61,10 +62,13 @@ export function PerfilModal({
       nome_studio: perfil?.nome_studio ?? "",
       whatsapp: perfil?.whatsapp ?? "",
       profissao: perfil?.profissao ?? "",
+      visivel_na_busca: perfil?.visivel_na_busca ?? true,
       profissao_personalizada: perfil?.profissao_personalizada ?? "",
     },
   });
   const podeEscolherProfissao = perfil?.tipo_usuario === "profissional" && suportaProfissoes(perfil);
+  const podeOcultar =
+    perfil?.tipo_usuario === "profissional" && perfil.visivel_na_busca !== undefined;
   const profissaoEscolhida = watch("profissao");
   const profissao = getProfissao(profissaoEscolhida);
 
@@ -86,6 +90,7 @@ export function PerfilModal({
         nome: data.nome.trim(),
         nome_studio: data.nome_studio?.trim() || null,
         whatsapp: data.whatsapp ? data.whatsapp.replace(/\D/g, "") : null,
+        ...(podeOcultar && { visivel_na_busca: data.visivel_na_busca }),
         ...(podeEscolherProfissao && {
           profissao: data.profissao || null,
           profissao_personalizada:
@@ -213,6 +218,22 @@ export function PerfilModal({
               {...register("whatsapp")}
             />
           </div>
+
+          {podeOcultar && (
+            <label className="flex items-start gap-2 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                {...register("visivel_na_busca")}
+                className="mt-0.5 h-4 w-4 accent-[#C9A84C]"
+              />
+              <span>
+                Aparecer na lista de profissionais
+                <span className="block text-xs text-muted-foreground">
+                  Mostra seu nome, profissão e categorias. Você entra na lista ao ter um serviço ativo.
+                </span>
+              </span>
+            </label>
+          )}
 
           <DialogFooter className="gap-2 pt-2">
             <Button

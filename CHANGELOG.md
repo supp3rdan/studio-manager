@@ -6,6 +6,20 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.16.0] — Dezembro 2026 — Lista de profissionais
+
+> **Requer a migration `015_lista_de_profissionais.sql`.** Antes dela, a tela de busca continua só com o código.
+
+#### Adicionado
+- **Lista de profissionais em `/buscar`**, com busca por nome, profissão ou serviço e filtro por profissão. Aparece quem tem ao menos um serviço ativo; a RPC não devolve e-mail nem WhatsApp.
+- **Opção no perfil** para não aparecer na lista.
+
+#### Corrigido
+- O código digitado na página inicial se perdia ao tocar em "Buscar".
+- A página inicial ficava cortada na lateral em telas de celular.
+
+---
+
 ## [0.15.0] — Dezembro 2026 — Várias profissões
 
 > **Requer a migration `014_multiprofissoes_e_ficha_cliente.sql`.** O app continua funcionando antes dela, só que sem as novidades.

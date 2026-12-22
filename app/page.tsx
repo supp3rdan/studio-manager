@@ -74,7 +74,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </header>
 
       {/* Hero with Search by Code */}
-      <main className="relative z-10 max-w-4xl mx-auto px-4 py-12 sm:py-20 text-center space-y-8 my-auto">
+      <main className="relative z-10 w-full max-w-4xl mx-auto px-4 py-12 sm:py-20 text-center space-y-8 my-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C9A84C]/10 border border-[#C9A84C]/25 text-[#C9A84C] text-xs font-semibold">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Portal de Agendamentos & Gestão</span>
@@ -109,17 +109,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 pattern="[0-9]*"
                 maxLength={4}
                 placeholder="Ex: 4821"
-                className="flex-1 text-xl font-mono font-bold tracking-widest px-4 py-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-all"
+                className="flex-1 min-w-0 text-xl font-mono font-bold tracking-widest px-4 py-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-[#C9A84C]/50 focus:border-[#C9A84C] transition-all"
               />
-              <Link
-                href="/buscar"
+              <button
+                type="submit"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm bg-[#C9A84C] hover:bg-[#E8C97A] text-[#0A0A0A] transition-all shadow-md shadow-[#C9A84C]/20"
               >
                 <Search className="w-4 h-4" />
                 Buscar
-              </Link>
+              </button>
             </div>
           </form>
+
+          <Link
+            href="/buscar"
+            className="flex items-center justify-center w-full py-3 rounded-xl text-sm font-semibold border border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C]/10 transition-colors"
+          >
+            Ver profissionais cadastrados
+          </Link>
 
           <p className="text-[11px] text-muted-foreground">
             Você também pode acessar diretamente digitando <code className="text-[#C9A84C] bg-white/5 px-1 py-0.5 rounded">/p/CODIGO</code> na barra de endereços.
