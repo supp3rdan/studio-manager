@@ -6,6 +6,19 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.14.0] — Dezembro 2026 — Calendário por dia e faixa de horas
+
+> Sem migration: não é preciso executar nada no Supabase.
+
+#### Adicionado
+- **Faixa de horas do calendário:** a profissional escolhe de que hora a que hora a grade aparece (padrão 07:00–22:00). Fica salva na conta (`user_metadata.agenda_exibicao`) e não muda os horários oferecidos às clientes. Agendamentos fora da faixa continuam aparecendo.
+- **Visão por dia:** tocar em um dia mostra os horários dele, com filtros Todos, Livres, Reservados e Indisponíveis. Os livres vêm da mesma RPC usada pela cliente (`horarios_disponiveis_publico`).
+
+#### Corrigido
+- No celular, a coluna de horas sumia ao rolar a semana para o lado; agora fica fixa.
+
+---
+
 ## [0.13.0] — Novembro 2026 — Lembretes, expediente, remarcação pela cliente e lista de espera
 
 ### Migration 013 — `013_expediente_lembretes_lista_espera.sql`

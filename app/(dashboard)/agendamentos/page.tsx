@@ -411,6 +411,8 @@ export default function AgendamentosPage() {
       {viewMode === "calendario" && (
         <CalendarioSemanal
           agendamentos={filtered}
+          todosAgendamentos={agendamentos}
+          profissionalId={profissionalId}
           onClickAgendamento={(ag) => {
             setEditingAgendamento(ag);
             setFormOpen(true);
