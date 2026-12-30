@@ -286,6 +286,7 @@ function RegisterFormContent() {
                 </label>
                 <input
                   id="nome"
+                  autoComplete="name"
                   type="text"
                   placeholder="Seu nome completo"
                   {...register("nome")} {...ariaErro("campo-erro-nome", errors.nome)}

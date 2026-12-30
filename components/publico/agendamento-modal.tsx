@@ -38,7 +38,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { createClient } from "@/lib/supabase/client";
-import { formatCurrency, getWhatsAppUrl, cn, toManausISO, formatTime } from "@/lib/utils";
+import { formatCurrency, getWhatsAppUrl, cn, toManausISO, formatTime, getManausDateString } from "@/lib/utils";
 import { PaymentSelector } from "@/components/ui/payment-selector";
 import { getProfissao } from "@/lib/profissoes";
 import type { Perfil, Servico } from "@/types/database";
@@ -48,6 +48,9 @@ import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 import { Espera } from "@/components/ui/espera";
 import { GradeHorarios } from "@/components/agendamentos/grade-horarios";
 import { useHorarios } from "@/lib/use-horarios";
+import { Expansivel } from "@/components/ui/expansivel";
+import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
+import { guardarUltimoPagamento, lerUltimoPagamento } from "@/lib/ultimo-pagamento";
 
 const schema = z.object({
   data: z.string().min(1, "Selecione a data"),
@@ -83,6 +86,9 @@ export function AgendamentoModal({
   const [isSuccess, setIsSuccess] = useState(false);
   const [agendamentoCriado, setAgendamentoCriado] = useState<any>(null);
   const [clienteUserId, setClienteUserId] = useState<string | null>(null);
+  const [dadosCarregados, setDadosCarregados] = useState(false);
+  const [procurandoDia, setProcurandoDia] = useState(false);
+  const [tentativas, setTentativas] = useState(0);
 
   const supabase = createClient();
 
@@ -92,6 +98,7 @@ export function AgendamentoModal({
     control,
     reset,
     setValue,
+    getValues,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
@@ -114,6 +121,8 @@ export function AgendamentoModal({
     if (open) {
       setIsSuccess(false);
       setAgendamentoCriado(null);
+      setTentativas(0);
+      setValue("forma_pagamento", lerUltimoPagamento());
 
       supabase.auth.getUser().then(async ({ data: { user } }) => {
         if (user) {
@@ -132,9 +141,35 @@ export function AgendamentoModal({
             setValue("cliente_email", user.email || "");
           }
         }
-      });
+      }).finally(() => setDadosCarregados(true));
     }
   }, [open, supabase, setValue]);
+
+  // Já abre no primeiro dia com vaga desta semana; a pessoa pode trocar quando quiser
+  const servicoId = servico?.id;
+  const duracao = servico?.duracao_minutos ?? 30;
+  useEffect(() => {
+    if (!open || !servicoId) return;
+    let atual = true;
+    const procurar = async () => {
+      for (let i = 0; i < 7; i++) {
+        const dia = getManausDateString(new Date(Date.now() + i * 86_400_000));
+        const livres = await getHorariosDisponiveis(profissional.id, dia, duracao);
+        if (!atual || getValues("data")) return;
+        if (livres.length > 0) {
+          setValue("data", dia);
+          return;
+        }
+      }
+    };
+    setProcurandoDia(true);
+    procurar()
+      .catch(() => {}) // sem sugestão: a pessoa escolhe a data
+      .finally(() => atual && setProcurandoDia(false));
+    return () => {
+      atual = false;
+    };
+  }, [open, servicoId, duracao, profissional.id, getValues, setValue]);
 
   const watchedData = watch("data");
   const watchedSlot = watch("slot");
@@ -142,7 +177,7 @@ export function AgendamentoModal({
   const horarios = useHorarios(
     open ? profissional.id : undefined,
     watchedData,
-    servico?.duracao_minutos ?? 30
+    duracao
   );
 
   // Trocar o dia descarta o horário escolhido
@@ -227,6 +262,7 @@ export function AgendamentoModal({
 
       setAgendamentoCriado(result.agendamento);
       setIsSuccess(true);
+      guardarUltimoPagamento(data.forma_pagamento);
       toast.success("Agendamento confirmado com sucesso! ✨");
       if (onSuccess) onSuccess();
     } catch (err: any) {
@@ -236,11 +272,14 @@ export function AgendamentoModal({
 
   const handleClose = () => {
     reset();
+    setDadosCarregados(false);
     setIsSuccess(false);
     onClose();
   };
 
   if (!servico) return null;
+
+  const dadosIncompletos = !getValues("cliente_nome") || !telefoneValido(getValues("cliente_whatsapp"));
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
@@ -366,7 +405,7 @@ export function AgendamentoModal({
               </div>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form onSubmit={handleSubmit(onSubmit, () => setTentativas((n) => n + 1))} className="space-y-4">
               {/* Data */}
               <div className="space-y-1.5">
                 <Label>Data *</Label>
@@ -411,6 +450,11 @@ export function AgendamentoModal({
                     </Popover>
                   )}
                 />
+                {procurandoDia && !watchedData && (
+                  <p role="status" className="text-xs text-muted-foreground">
+                    Procurando o próximo dia com horário livre...
+                  </p>
+                )}
                 {errors.data && <ErroCampo id="ag-erro-data">{errors.data.message}</ErroCampo>}
               </div>
 
@@ -489,8 +533,8 @@ export function AgendamentoModal({
               )}
 
               {/* Forma de Pagamento (suporte a pagamento misto) */}
-              <div className="space-y-1.5">
-                <Label>Forma de Pagamento (escolha uma ou mais)</Label>
+              <Expansivel titulo="Forma de pagamento" resumo={watch("forma_pagamento") || "A combinar"}>
+                <p className="text-xs text-muted-foreground">Escolha uma ou mais.</p>
                 <Controller
                   name="forma_pagamento"
                   control={control}
@@ -501,18 +545,28 @@ export function AgendamentoModal({
                     />
                   )}
                 />
-              </div>
+              </Expansivel>
 
               {/* Dados do cliente */}
-              <div className="pt-2 border-t border-border space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Seus Dados de Contato
-                </p>
+              <Expansivel
+                titulo="Seus dados"
+                resumo={
+                  dadosCarregados
+                    ? [watch("cliente_nome"), watch("cliente_whatsapp")].filter(Boolean).join(" · ")
+                    : "Carregando..."
+                }
+                forcarAberto={
+                  errors.cliente_nome || errors.cliente_whatsapp || errors.cliente_email
+                    ? tentativas + 1
+                    : dadosCarregados && dadosIncompletos
+                }
+              >
 
                 <div className="space-y-1.5">
                   <Label htmlFor="cliente_nome">Seu Nome Completo *</Label>
                   <Input
                     id="cliente_nome"
+                    autoComplete="name"
                     placeholder="Como podemos te chamar?"
                     className="bg-background"
                     {...register("cliente_nome")} {...ariaErro("ag-erro-cliente_nome", errors.cliente_nome)}
@@ -539,6 +593,7 @@ export function AgendamentoModal({
                     <Input
                       id="cliente_email"
                       type="email"
+                      autoComplete="email"
                       placeholder="seu@email.com"
                       className="bg-background"
                       {...register("cliente_email")} {...ariaErro("ag-erro-cliente_email", errors.cliente_email)}
@@ -549,19 +604,29 @@ export function AgendamentoModal({
                   </div>
                 </div>
 
+              </Expansivel>
+
+              <Expansivel
+                titulo="Observações"
+                resumo={watch("observacoes") || "Opcional"}
+                forcarAberto={errors.observacoes ? tentativas + 1 : false}
+              >
                 <div className="space-y-1.5">
-                  <Label htmlFor="observacoes">Observações (opcional)</Label>
+                  <Label htmlFor="observacoes" className="sr-only">Observações (opcional)</Label>
                   <Textarea
                     id="observacoes"
                     placeholder={profissao.dicaObservacoes}
                     rows={2}
                     className="bg-background"
-                    {...register("observacoes")}
+                    {...register("observacoes")} {...ariaErro("ag-erro-observacoes", errors.observacoes)}
                   />
+                  {errors.observacoes && (
+                    <ErroCampo id="ag-erro-observacoes">{errors.observacoes.message}</ErroCampo>
+                  )}
                 </div>
-              </div>
+              </Expansivel>
 
-              {!clienteUserId && (
+              {dadosCarregados && !clienteUserId && (
                 <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive">
                   <p className="font-semibold">Login obrigatório</p>
                   <p className="mt-0.5">
@@ -570,7 +635,12 @@ export function AgendamentoModal({
                 </div>
               )}
 
-              <DialogFooter className="gap-2 pt-2">
+              <p className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm">
+                <span className="text-muted-foreground">Total</span>
+                <strong className="text-lg text-gold">{formatCurrency(precoFinal)}</strong>
+              </p>
+
+              <DialogFooter className="gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -585,8 +655,14 @@ export function AgendamentoModal({
                 >
                   {isSubmitting ? (
                     <Espera id="agendar">Agendando...</Espera>
+                  ) : !dadosCarregados ? (
+                    "Carregando..."
                   ) : !clienteUserId ? (
                     "Faça login para confirmar"
+                  ) : !watchedData ? (
+                    "Escolha a data"
+                  ) : !watchedSlot ? (
+                    "Escolha um horário"
                   ) : (
                     "Confirmar Agendamento"
                   )}

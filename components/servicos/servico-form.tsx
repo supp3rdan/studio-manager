@@ -29,6 +29,7 @@ import { duracaoSugerida, getProfissao } from "@/lib/profissoes";
 import type { Servico } from "@/types/database";
 import { CampoMoeda } from "@/components/ui/campo-moeda";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
+import { Expansivel } from "@/components/ui/expansivel";
 
 const schema = z
   .object({
@@ -211,11 +212,16 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
           </div>
 
           {/* Preço Promocional */}
-          <div className="p-3 rounded-xl border border-gold/20 bg-gold/5 space-y-3">
+          <Expansivel
+            titulo="Preço promocional"
+            resumo="Opcional"
+            abertoInicial={servico?.preco_promocional != null}
+            forcarAberto={!!errors.preco_promocional}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Tag className="w-4 h-4 text-gold" />
-                <span className="text-sm font-medium text-foreground">Preço Promocional</span>
+                <span className="text-sm font-medium text-foreground">Ativar promoção</span>
               </div>
               <Controller
                 name="promocao_ativa"
@@ -223,6 +229,9 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
                 render={({ field }) => (
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={field.value}
+                    aria-label="Ativar promoção"
                     onClick={() => field.onChange(!field.value)}
                     className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
                       field.value ? "bg-gold" : "bg-muted-foreground/30"
@@ -257,7 +266,7 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
                 ✦ Promoção ativa — clientes verão o preço promocional ao agendar.
               </p>
             )}
-          </div>
+          </Expansivel>
 
           <DialogFooter className="gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>

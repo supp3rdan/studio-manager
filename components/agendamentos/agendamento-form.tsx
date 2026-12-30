@@ -46,6 +46,7 @@ import { usePerfil } from "@/lib/use-perfil";
 import type { Agendamento, Cliente, ConflitoAgenda, Servico } from "@/types/database";
 import { CampoMoeda } from "@/components/ui/campo-moeda";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
+import { Expansivel } from "@/components/ui/expansivel";
 
 const schema = z.object({
   cliente_id: z.string().min(1, "Selecione um cliente"),
@@ -151,7 +152,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
         reset({
           cliente_id: "",
           servico_id: "",
-          data: "",
+          data: getManausDateString(new Date()),
           hora: "",
           valor_final: 0,
           forma_pagamento: null,
@@ -424,6 +425,15 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
             )}
           </div>
 
+          <Expansivel
+            titulo="Mais opções"
+            abertoInicial={isEditing}
+            resumo={[
+              watch("status"),
+              watch("local") === "Studio" ? profissao.local : "Domicílio",
+              watch("forma_pagamento") || "pagamento a definir",
+            ].join(" · ")}
+          >
           {/* Forma de Pagamento (suporte a pagamento misto) */}
           <div className="space-y-1.5">
             <Label>Forma de Pagamento</Label>
@@ -493,6 +503,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
               {...register("observacoes")}
             />
           </div>
+          </Expansivel>
 
           <DialogFooter className="gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>

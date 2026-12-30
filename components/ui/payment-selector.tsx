@@ -58,6 +58,7 @@ export function PaymentSelector({ value, onChange, compact = false }: PaymentSel
             <button
               key={key}
               type="button"
+              aria-pressed={isActive}
               onClick={() => toggle(key)}
               className={cn(
                 "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all",
@@ -91,6 +92,7 @@ export function PaymentSelector({ value, onChange, compact = false }: PaymentSel
           </span>
           <button
             type="button"
+            aria-label="Limpar forma de pagamento"
             onClick={clear}
             className="text-muted-foreground hover:text-foreground transition-colors"
           >
