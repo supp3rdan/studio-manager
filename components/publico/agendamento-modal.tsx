@@ -507,7 +507,7 @@ export function AgendamentoModal({
                   control={control}
                   render={({ field }) => (
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <SelectTrigger className="bg-background">
+                      <SelectTrigger aria-label="Local" className="bg-background">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

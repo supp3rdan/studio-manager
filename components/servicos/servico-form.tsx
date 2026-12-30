@@ -165,7 +165,7 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
                 control={control}
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Categoria">
                       <SelectValue placeholder="Categoria" />
                     </SelectTrigger>
                     <SelectContent>

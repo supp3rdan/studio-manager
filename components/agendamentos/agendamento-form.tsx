@@ -357,7 +357,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
               control={control}
               render={({ field }) => (
                 <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Cliente" {...ariaErro("form-erro-cliente_id", errors.cliente_id)}>
                     <SelectValue placeholder="Selecionar cliente..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -389,7 +389,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
               control={control}
               render={({ field }) => (
                 <Select onValueChange={escolherServico} value={field.value}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Serviço" {...ariaErro("form-erro-servico_id", errors.servico_id)}>
                     <SelectValue placeholder="Selecionar serviço..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -458,7 +458,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
                 control={control}
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Status">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -480,7 +480,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
                 control={control}
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Local">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

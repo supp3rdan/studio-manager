@@ -6,6 +6,28 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.18.0] — Dezembro 2026 — Percepção de velocidade
+
+> Sem migration.
+
+#### Adicionado
+- **Campos tolerantes:** telefone (`CampoTelefone`) e preço (`CampoMoeda`) aceitam qualquer formato digitado ou colado; a busca de clientes ignora acento e pontuação. O telefone é salvo só com dígitos.
+- **Validação ao sair do campo**, com a mensagem junto dele e anunciada pelo leitor de tela.
+- **Essencial primeiro:** pagamento, dados já preenchidos, observações e preço promocional ficam em seções que abrem com um toque (`Expansivel`).
+- **Padrões:** o agendamento do cliente abre no primeiro dia com vaga da semana e com a última forma de pagamento usada no aparelho.
+- **Esqueletos** na página pública, lista de profissionais, horários, agenda do dia, acesso e troca de página. O painel e a página pública mostram cada parte assim que chega.
+- **Espera com prazo** (`Espera`): estimativa pela média do aparelho e aviso quando passa do normal.
+- **Resposta imediata:** status e promoção mudam na hora e são desfeitos se o servidor falhar (`lib/otimista.ts`); todo botão tem estado pressionado e as exclusões mostram que estão em andamento.
+- Respeita `prefers-reduced-motion`.
+
+#### Corrigido
+- Falha ao buscar horários aparecia como "Nenhum horário disponível".
+- Editar um agendamento trocava o valor combinado pelo preço da tabela.
+- Bloqueio recorrente sem o dia da semana não salvava nem explicava o motivo.
+- Telefone de cliente era salvo com pontuação, o que duplicava o cadastro quando a pessoa agendava pelo link.
+
+---
+
 ## [0.17.4] — Dezembro 2026 — Relatório em PDF
 
 #### Alterado
