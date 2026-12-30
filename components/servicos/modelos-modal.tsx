@@ -14,12 +14,13 @@ import { updatePerfilAtual } from "@/lib/queries/perfis";
 import { publicarPerfil } from "@/lib/use-perfil";
 import { cn } from "@/lib/utils";
 import type { Perfil, Servico } from "@/types/database";
+import { CampoMoeda } from "@/components/ui/campo-moeda";
 
 interface Item {
   nome: string;
   categoria: string;
   duracao: string;
-  preco: string;
+  preco: number | null;
   marcado: boolean;
 }
 
@@ -44,7 +45,7 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
       profissao.modelos
         .filter(([nome]) => !existentes.has(nome.toLocaleLowerCase("pt-BR")))
         .map(([nome, categoria, duracao]) => ({
-          nome, categoria, duracao: String(duracao), preco: "", marcado: false,
+          nome, categoria, duracao: String(duracao), preco: null, marcado: false,
         }))
     );
     // só ao abrir: recarregar os serviços não pode apagar o que foi digitado
@@ -135,10 +136,9 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
                   <div className="grid grid-cols-2 gap-2 mt-2 pl-7">
                     <label className="text-xs text-muted-foreground space-y-1">
                       <span>Preço (R$)</span>
-                      <Input
-                        type="number" inputMode="decimal" min="0" step="0.01" placeholder="0,00"
+                      <CampoMoeda
                         aria-label={`Preço de ${item.nome}`}
-                        value={item.preco} onChange={(e) => alterar(i, { preco: e.target.value })}
+                        value={item.preco} onChange={(preco) => alterar(i, { preco })}
                       />
                     </label>
                     <label className="text-xs text-muted-foreground space-y-1">

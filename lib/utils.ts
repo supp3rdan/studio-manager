@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { mascararTelefone } from "@/lib/formatos";
 
 /** Fuso horário padrão do sistema: Manaus / AM (UTC-4) */
 export const TIMEZONE_DEFAULT = "America/Manaus";
@@ -94,11 +95,7 @@ export function toManausISO(dataStr: string, horaStr?: string | null): string {
 
 export function formatWhatsApp(whatsapp: string | null | undefined): string {
   if (!whatsapp) return "—";
-  const digits = whatsapp.replace(/\D/g, "");
-  if (digits.length === 11) {
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-  }
-  return whatsapp;
+  return mascararTelefone(whatsapp) || whatsapp;
 }
 
 export function getWhatsAppUrl(whatsapp: string | null | undefined): string | null {

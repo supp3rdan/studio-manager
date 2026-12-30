@@ -43,6 +43,8 @@ import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
 import { PaymentSelector } from "@/components/ui/payment-selector";
 import { getProfissao } from "@/lib/profissoes";
 import type { Perfil, Servico } from "@/types/database";
+import { CampoTelefone } from "@/components/ui/campo-telefone";
+import { mascararTelefone, normalizarTelefone, telefoneValido } from "@/lib/formatos";
 
 const schema = z.object({
   data: z.string().min(1, "Selecione a data"),
@@ -50,7 +52,7 @@ const schema = z.object({
   local: z.enum(["Studio", "Domicílio"]),
   forma_pagamento: z.string().optional().nullable(),
   cliente_nome: z.string().min(2, "Informe seu nome"),
-  cliente_whatsapp: z.string().min(10, "Informe seu WhatsApp com DDD"),
+  cliente_whatsapp: z.string().refine(telefoneValido, "Informe seu WhatsApp com DDD"),
   cliente_email: z.string().email("E-mail inválido").optional().or(z.literal("")),
   endereco: z.string().max(200, "Use até 200 caracteres").optional(),
   observacoes: z.string().max(750, "Use até 750 caracteres").optional().nullable(),
@@ -123,7 +125,7 @@ export function AgendamentoModal({
 
           if (perfil) {
             setValue("cliente_nome", perfil.nome || "");
-            setValue("cliente_whatsapp", perfil.whatsapp || "");
+            setValue("cliente_whatsapp", mascararTelefone(perfil.whatsapp));
             setValue("cliente_email", perfil.email || user.email || "");
           } else {
             setValue("cliente_email", user.email || "");
@@ -219,7 +221,7 @@ export function AgendamentoModal({
           local: data.local,
           forma_pagamento: data.forma_pagamento,
           cliente_nome: data.cliente_nome,
-          cliente_whatsapp: data.cliente_whatsapp,
+          cliente_whatsapp: normalizarTelefone(data.cliente_whatsapp),
           cliente_email: data.cliente_email || null,
           cliente_user_id: clienteUserId,
           observacoes:
@@ -570,13 +572,7 @@ export function AgendamentoModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="cliente_whatsapp">WhatsApp *</Label>
-                    <Input
-                      id="cliente_whatsapp"
-                      type="tel"
-                      placeholder="(99) 99999-9999"
-                      className="bg-background"
-                      {...register("cliente_whatsapp")}
-                    />
+                    <CampoTelefone id="cliente_whatsapp" className="bg-background" {...register("cliente_whatsapp")} />
                     {errors.cliente_whatsapp && (
                       <p className="text-xs text-destructive">{errors.cliente_whatsapp.message}</p>
                     )}

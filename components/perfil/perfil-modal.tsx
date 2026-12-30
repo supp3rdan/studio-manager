@@ -21,11 +21,13 @@ import { Loader2, Copy, Check, Palette, Sparkles } from "lucide-react";
 import { updatePerfilAtual } from "@/lib/queries/perfis";
 import { PROFISSOES, getProfissao, suportaProfissoes, unirCategorias } from "@/lib/profissoes";
 import type { Perfil } from "@/types/database";
+import { CampoTelefone } from "@/components/ui/campo-telefone";
+import { mascararTelefone, normalizarTelefone, telefoneValido } from "@/lib/formatos";
 
 const schema = z.object({
   nome: z.string().min(2, "Informe seu nome"),
   nome_studio: z.string().optional().nullable(),
-  whatsapp: z.string().optional().nullable(),
+  whatsapp: z.string().refine((v) => !v || telefoneValido(v), "Número incompleto: confira o DDD e os dígitos"),
   profissao: z.string(),
   visivel_na_busca: z.boolean(),
   profissao_personalizada: z.string().max(60, "Use até 60 caracteres").optional(),
@@ -61,7 +63,7 @@ export function PerfilModal({
     values: {
       nome: perfil?.nome ?? "",
       nome_studio: perfil?.nome_studio ?? "",
-      whatsapp: perfil?.whatsapp ?? "",
+      whatsapp: mascararTelefone(perfil?.whatsapp),
       profissao: perfil?.profissao ?? "",
       visivel_na_busca: perfil?.visivel_na_busca ?? true,
       profissao_personalizada: perfil?.profissao_personalizada ?? "",
@@ -90,7 +92,7 @@ export function PerfilModal({
       const updated = await updatePerfilAtual({
         nome: data.nome.trim(),
         nome_studio: data.nome_studio?.trim() || null,
-        whatsapp: data.whatsapp ? data.whatsapp.replace(/\D/g, "") : null,
+        whatsapp: normalizarTelefone(data.whatsapp) || null,
         ...(podeOcultar && { visivel_na_busca: data.visivel_na_busca }),
         ...(podeEscolherProfissao && {
           profissao: data.profissao || null,
@@ -213,11 +215,10 @@ export function PerfilModal({
 
           <div className="space-y-1.5">
             <Label htmlFor="whatsapp">WhatsApp de Contato</Label>
-            <Input
-              id="whatsapp"
-              placeholder="(99) 99999-9999"
-              {...register("whatsapp")}
-            />
+            <CampoTelefone id="whatsapp" {...register("whatsapp")} />
+            {errors.whatsapp && (
+              <p className="text-xs text-destructive">{errors.whatsapp.message}</p>
+            )}
           </div>
 
           {podeOcultar && (

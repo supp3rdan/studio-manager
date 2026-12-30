@@ -126,8 +126,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 name="codigo"
                 type="text"
                 inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={4}
                 placeholder="Ex: 4821"
                 className="flex-1 min-w-0 text-xl font-mono font-bold tracking-widest px-4 py-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-all"
               />

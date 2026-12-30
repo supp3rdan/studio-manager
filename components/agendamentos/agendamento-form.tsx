@@ -44,6 +44,7 @@ import { getFicha } from "@/lib/queries/fichas";
 import { getProfissao } from "@/lib/profissoes";
 import { usePerfil } from "@/lib/use-perfil";
 import type { Agendamento, Cliente, ConflitoAgenda, Servico } from "@/types/database";
+import { CampoMoeda } from "@/components/ui/campo-moeda";
 
 const schema = z.object({
   cliente_id: z.string().min(1, "Selecione um cliente"),
@@ -52,7 +53,7 @@ const schema = z.object({
   data: z.string().min(1, "Informe a data"),
   // Optional HH:MM string
   hora: z.string().optional().nullable(),
-  valor_final: z.number().min(0, "Valor deve ser positivo"),
+  valor_final: z.number({ invalid_type_error: "Informe o valor" }).min(0, "O valor não pode ser negativo"),
   forma_pagamento: z.string().nullable().optional(),
   status: z.enum(["Agendado", "Confirmado", "Concluído", "Cancelado", "Não Compareceu"]),
   local: z.enum(["Studio", "Domicílio"]),
@@ -409,13 +410,10 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
                 — preenchido automaticamente, editável
               </span>
             </Label>
-            <Input
-              id="valor_final"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="0,00"
-              {...register("valor_final", { valueAsNumber: true })}
+            <Controller
+              name="valor_final"
+              control={control}
+              render={({ field }) => <CampoMoeda id="valor_final" {...field} />}
             />
             {errors.valor_final && (
               <p className="text-xs text-destructive">{errors.valor_final.message}</p>

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { notificarAgendamento } from "@/lib/email";
 import { rpcErrorResponse, validationErrorResponse } from "@/lib/api-errors";
+import { normalizarTelefone, telefoneValido } from "@/lib/formatos";
 
 const bodySchema = z.object({
   codigo_profissional: z
@@ -20,7 +21,12 @@ const bodySchema = z.object({
     .trim()
     .min(1, "Informe seu nome.")
     .max(120, "Nome muito longo."),
-  cliente_whatsapp: z.string().trim().max(30).nullish(),
+  cliente_whatsapp: z
+    .string()
+    .trim()
+    .max(40)
+    .refine((v) => !v || telefoneValido(v), "Informe um WhatsApp válido com DDD.")
+    .nullish(),
   cliente_email: z.string().trim().email("E-mail inválido.").max(254).nullish().or(z.literal("")),
   observacoes: z.string().trim().max(1000, "Observações muito longas.").nullish(),
   // `cliente_user_id` enviado pelo navegador é ignorado: a cliente é
@@ -55,7 +61,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const cleanWhatsapp = (body.cliente_whatsapp || "").replace(/\D/g, "");
+    const cleanWhatsapp = normalizarTelefone(body.cliente_whatsapp);
     const clienteEmail = body.cliente_email || user.email || null;
     const dataHoraIso = new Date(body.data_hora).toISOString();
 

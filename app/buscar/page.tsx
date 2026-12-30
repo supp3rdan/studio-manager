@@ -123,8 +123,6 @@ export default function BuscarProfissionalPage() {
                   id="codigo"
                   type="text"
                   inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={4}
                   placeholder="0000"
                   value={codigo}
                   onChange={(e) => handleInputChange(e.target.value)}

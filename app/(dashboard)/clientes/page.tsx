@@ -32,6 +32,7 @@ import {
 } from "@/lib/queries/clientes";
 import { formatWhatsApp, getWhatsAppUrl } from "@/lib/utils";
 import type { Cliente } from "@/types/database";
+import { normalizarTelefone, soDigitos } from "@/lib/formatos";
 
 export default function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -53,9 +54,14 @@ export default function ClientesPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  const filtered = clientes.filter((c) =>
-    c.nome.toLowerCase().includes(search.toLowerCase()) ||
-    (c.whatsapp ?? "").includes(search)
+  // Sem acento e com telefone em qualquer formato
+  const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const termo = semAcento(search.trim());
+  const telefone = /[a-z]/.test(termo) ? "" : normalizarTelefone(search);
+  const filtered = clientes.filter(
+    (c) =>
+      semAcento(c.nome).includes(termo) ||
+      (telefone !== "" && soDigitos(c.whatsapp).includes(telefone))
   );
 
   const handleDelete = async (id: string) => {

@@ -19,10 +19,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createCliente, updateCliente } from "@/lib/queries/clientes";
 import type { Cliente } from "@/types/database";
+import { CampoTelefone } from "@/components/ui/campo-telefone";
+import { mascararTelefone, normalizarTelefone, telefoneValido } from "@/lib/formatos";
 
 const schema = z.object({
   nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
-  whatsapp: z.string().optional(),
+  whatsapp: z.string().refine((v) => !v || telefoneValido(v), "Número incompleto: confira o DDD e os dígitos"),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -50,7 +52,7 @@ export function ClienteForm({ open, onClose, cliente }: ClienteFormProps) {
     if (open) {
       reset({
         nome: cliente?.nome ?? "",
-        whatsapp: cliente?.whatsapp ?? "",
+        whatsapp: mascararTelefone(cliente?.whatsapp),
       });
     }
   }, [open, cliente, reset]);
@@ -59,7 +61,7 @@ export function ClienteForm({ open, onClose, cliente }: ClienteFormProps) {
     try {
       const payload = {
         nome: data.nome,
-        whatsapp: data.whatsapp || null,
+        whatsapp: normalizarTelefone(data.whatsapp) || null,
       };
 
       if (isEditing) {
@@ -106,11 +108,10 @@ export function ClienteForm({ open, onClose, cliente }: ClienteFormProps) {
 
           <div className="space-y-1.5">
             <Label htmlFor="whatsapp">WhatsApp</Label>
-            <Input
-              id="whatsapp"
-              placeholder="(92) 99999-9999"
-              {...register("whatsapp")}
-            />
+            <CampoTelefone id="whatsapp" autoComplete="off" {...register("whatsapp")} />
+            {errors.whatsapp && (
+              <p className="text-xs text-destructive">{errors.whatsapp.message}</p>
+            )}
           </div>
 
           <DialogFooter className="gap-2 pt-2">

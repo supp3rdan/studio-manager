@@ -27,15 +27,16 @@ import {
 import { createServico, updateServico } from "@/lib/queries/servicos";
 import { duracaoSugerida, getProfissao } from "@/lib/profissoes";
 import type { Servico } from "@/types/database";
+import { CampoMoeda } from "@/components/ui/campo-moeda";
 
 const schema = z
   .object({
     nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
     categoria: z.string().min(1, "Escolha uma categoria"),
-    preco_base: z.number().min(0, "Preço deve ser positivo"),
-    preco_promocional: z.number().min(0).nullable().optional(),
+    preco_base: z.number({ invalid_type_error: "Informe o preço" }).min(0, "O preço não pode ser negativo"),
+    preco_promocional: z.number().min(0, "O preço não pode ser negativo").nullable().optional(),
     promocao_ativa: z.boolean(),
-    duracao_minutos: z.number().min(5, "Mínimo de 5 minutos").max(480, "Máximo de 8 horas"),
+    duracao_minutos: z.number({ invalid_type_error: "Informe a duração" }).min(5, "Mínimo de 5 minutos").max(480, "Máximo de 8 horas"),
     tipo: z.enum(["Tabela Padrão", "Promoção"] as const),
     ativo: z.boolean(),
   })
@@ -197,13 +198,10 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
           {/* Preço base */}
           <div className="space-y-1.5">
             <Label htmlFor="preco_base">Preço Base (R$) *</Label>
-            <Input
-              id="preco_base"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder="0,00"
-              {...register("preco_base", { valueAsNumber: true })}
+            <Controller
+              name="preco_base"
+              control={control}
+              render={({ field }) => <CampoMoeda id="preco_base" {...field} />}
             />
             {errors.preco_base && (
               <p className="text-xs text-destructive">{errors.preco_base.message}</p>
@@ -242,16 +240,11 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
               <Label htmlFor="preco_promocional" className="text-xs text-muted-foreground">
                 Valor promocional (R$)
               </Label>
-              <Input
-                id="preco_promocional"
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="0,00"
-                {...register("preco_promocional", {
-                  setValueAs: (v) => (v === "" || v === null ? null : Number(v)),
-                })}
-              />
+              <Controller
+              name="preco_promocional"
+              control={control}
+              render={({ field }) => <CampoMoeda id="preco_promocional" {...field} />}
+            />
               {errors.preco_promocional && (
                 <p className="text-xs text-destructive">{errors.preco_promocional.message}</p>
               )}

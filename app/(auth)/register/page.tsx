@@ -20,12 +20,14 @@ import { caminhoSeguro } from "@/lib/caminho-seguro";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { PROFISSOES, getProfissao } from "@/lib/profissoes";
+import { CampoTelefone } from "@/components/ui/campo-telefone";
+import { normalizarTelefone, telefoneValido } from "@/lib/formatos";
 
 const registerSchema = z
   .object({
     tipo_usuario: z.enum(["profissional", "cliente"]),
     nome: z.string().min(2, "Informe seu nome completo"),
-    whatsapp: z.string().min(10, "Informe um WhatsApp válido com DDD"),
+    whatsapp: z.string().refine(telefoneValido, "Informe um WhatsApp válido com DDD"),
     nome_studio: z.string().optional(),
     profissao: z.string().optional(),
     profissao_personalizada: z.string().max(60, "Use até 60 caracteres").optional(),
@@ -115,7 +117,7 @@ function RegisterFormContent() {
           data: {
             tipo_usuario: data.tipo_usuario,
             nome: data.nome.trim(),
-            whatsapp: data.whatsapp.replace(/\D/g, ""),
+            whatsapp: normalizarTelefone(data.whatsapp),
             nome_studio:
               data.tipo_usuario === "profissional"
                 ? data.nome_studio?.trim() || null
@@ -300,13 +302,7 @@ function RegisterFormContent() {
                 >
                   WhatsApp *
                 </label>
-                <input
-                  id="whatsapp"
-                  type="tel"
-                  placeholder="(99) 99999-9999"
-                  {...register("whatsapp")}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
-                />
+                <CampoTelefone id="whatsapp" className="h-auto px-3.5 py-2.5 border-border" {...register("whatsapp")} />
                 {errors.whatsapp && (
                   <p className="mt-1 text-xs text-destructive">
                     {errors.whatsapp.message}
