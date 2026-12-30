@@ -28,3 +28,24 @@
     background: rgb(var(--ouro) / 0.53);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* O giro dos botões continua (é o único sinal de espera), só que mais lento */
+  .animate-spin {
+    animation-duration: 3s !important;
+  }
+  .animate-pulse,
+  .animate-shimmer {
+    animation: none !important;
+  }
+  .animate-in,
+  .animate-out {
+    animation-duration: 0.01ms !important;
+  }
+}

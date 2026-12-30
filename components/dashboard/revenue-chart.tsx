@@ -11,6 +11,7 @@ import {
   Cell,
 } from "recharts";
 import type { FaturamentoMensal } from "@/types/database";
+import { Esqueleto } from "@/components/ui/esqueleto";
 
 const RAIO_BARRA: Record<string, [number, number, number, number]> = {
   argila: [18, 13, 10, 8],
@@ -44,7 +45,7 @@ export function RevenueChart({ data, isLoading }: RevenueChartProps) {
   if (isLoading) {
     return (
       <div className="h-64 flex items-center justify-center">
-        <div className="w-full h-full rounded-lg bg-realce/5 animate-pulse" />
+        <Esqueleto className="w-full h-full rounded-lg" />
       </div>
     );
   }

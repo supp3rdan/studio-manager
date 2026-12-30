@@ -50,7 +50,7 @@ export async function getHorariosDisponiveis(
     `/api/horarios-disponiveis?profissional_id=${encodeURIComponent(
       profissionalId
     )}&data=${encodeURIComponent(data)}&duracao=${duracaoMinutos}`,
-    { cache: "no-store" }
+    { cache: "no-store", signal: AbortSignal.timeout?.(15_000) }
   );
 
   const json = await res.json().catch(() => null);

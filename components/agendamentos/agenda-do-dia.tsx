@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Unha } from "@/components/tema/unha";
 import { Button } from "@/components/ui/button";
 import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
@@ -12,6 +12,7 @@ import {
 } from "@/lib/agenda-dia";
 import { cn, formatTime, getStatusColor } from "@/lib/utils";
 import type { Agendamento } from "@/types/database";
+import { Carregando, Esqueleto } from "@/components/ui/esqueleto";
 
 const FILTROS: { value: FiltroHorario; label: string }[] = [
   { value: "todos", label: "Todos" },
@@ -125,10 +126,14 @@ export function AgendaDoDia({
 
       <div className="rounded-xl border border-border bg-surface overflow-hidden">
         {carregando ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Carregando horários...
-          </div>
+          <Carregando texto="Carregando horários do dia" className="divide-y divide-border/40">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-3 min-h-[44px]">
+                <Esqueleto className="h-4 w-12" />
+                <Esqueleto className="h-4 w-1/3" />
+              </div>
+            ))}
+          </Carregando>
         ) : visiveis.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">{VAZIO[filtro]}</p>
         ) : (

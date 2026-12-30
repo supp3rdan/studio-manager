@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
+import { Esqueleto } from "@/components/ui/esqueleto";
 
 interface MetricCardProps {
   title: string;
@@ -57,8 +58,8 @@ export function MetricCard({
 
         {isLoading ? (
           <div className="space-y-2">
-            <div className="h-8 rounded bg-realce/5 animate-pulse w-2/3" />
-            <div className="h-3 rounded bg-realce/5 animate-pulse w-full" />
+            <Esqueleto className="h-8 w-2/3" />
+            <Esqueleto className="h-3 w-full" />
           </div>
         ) : (
           <>

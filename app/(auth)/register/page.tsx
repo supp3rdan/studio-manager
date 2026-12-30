@@ -8,7 +8,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
-  Loader2,
   UserPlus,
   CheckCircle,
   Briefcase,
@@ -23,6 +22,8 @@ import { PROFISSOES, getProfissao } from "@/lib/profissoes";
 import { CampoTelefone } from "@/components/ui/campo-telefone";
 import { normalizarTelefone, telefoneValido } from "@/lib/formatos";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
+import { EsqueletoAcesso } from "@/components/ui/esqueleto";
+import { Espera } from "@/components/ui/espera";
 
 const registerSchema = z
   .object({
@@ -442,10 +443,7 @@ function RegisterFormContent() {
                 className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-lg font-semibold text-sm transition-all duration-200 bg-gold hover:bg-gold-light text-gold-contraste disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-gold/20 mt-2"
               >
                 {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Criando conta...
-                  </>
+                  <Espera id="cadastro">Criando conta...</Espera>
                 ) : (
                   <>
                     <UserPlus className="w-4 h-4" />
@@ -480,11 +478,7 @@ function RegisterFormContent() {
 export default function RegisterPage() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-gold animate-spin" />
-        </div>
-      }
+      fallback={<EsqueletoAcesso campos={5} />}
     >
       <RegisterFormContent />
     </Suspense>

@@ -250,7 +250,15 @@ export async function criarRelatorio({
   return doc;
 }
 
-export async function baixarRelatorio(dados: DadosRelatorio): Promise<void> {
+export async function baixarRelatorio(
+  dados: DadosRelatorio,
+  onEtapa?: (texto: string) => void
+): Promise<void> {
+  onEtapa?.("Preparando...");
+  await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+  onEtapa?.(`Montando ${dados.agendamentos.length} linhas...`);
+  // Montar trava a tela por um instante: deixa o texto aparecer antes
+  await new Promise((r) => setTimeout(r, 50));
   const doc = await criarRelatorio(dados);
   const slug = dados.titulo
     .normalize("NFD")

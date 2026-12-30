@@ -1,7 +1,7 @@
 "use client";
 
 import { Logo } from "@/components/tema/logo";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +12,7 @@ import Link from "next/link";
 import { caminhoSeguro } from "@/lib/caminho-seguro";
 import { createClient } from "@/lib/supabase/client";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
+import { EsqueletoAcesso } from "@/components/ui/esqueleto";
 
 const loginSchema = z.object({
   email: z.string().email("E-mail inválido"),
@@ -21,7 +22,16 @@ const loginSchema = z.object({
 type LoginForm = z.infer<typeof loginSchema>;
 
 function LoginFormContent() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [etapa, setEtapa] = useState<string | null>(null);
+  const isLoading = etapa !== null;
+
+  // Voltar com o botão do navegador restaura a página como estava: libera o botão
+  useEffect(() => {
+    const aoVoltar = (e: PageTransitionEvent) => e.persisted && setEtapa(null);
+    window.addEventListener("pageshow", aoVoltar);
+    return () => window.removeEventListener("pageshow", aoVoltar);
+  }, []);
+
   const searchParams = useSearchParams();
   const nextUrl = caminhoSeguro(searchParams.get("next") || searchParams.get("redirect"));
   const isAgendamentoFlow = searchParams.get("msg") === "agendar" || (nextUrl && nextUrl.includes("/p/"));
@@ -35,7 +45,8 @@ function LoginFormContent() {
   } = useForm<LoginForm>({ resolver: zodResolver(loginSchema), mode: "onTouched" });
 
   const onSubmit = async (data: LoginForm) => {
-    setIsLoading(true);
+    setEtapa("Entrando...");
+    let entrou = false;
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email: data.email,
@@ -53,6 +64,9 @@ function LoginFormContent() {
         toast.error("Falha no login", { description });
         return;
       }
+
+      entrou = true;
+      setEtapa(nextUrl ? "Voltando para onde você estava..." : "Abrindo sua agenda...");
 
       // Se houver URL de retorno (ex: página do profissional para agendar)
       if (nextUrl) {
@@ -81,8 +95,12 @@ function LoginFormContent() {
 
       toast.success("Bem-vindo(a) de volta! ✨");
       window.location.href = target;
+    } catch {
+      entrou = false;
+      toast.error("Falha de conexão. Tente de novo.");
     } finally {
-      setIsLoading(false);
+      // Se entrou, segue ocupado até o navegador trocar de página
+      if (!entrou) setEtapa(null);
     }
   };
 
@@ -183,7 +201,7 @@ function LoginFormContent() {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Entrando...
+                  <span role="status">{etapa}</span>
                 </>
               ) : (
                 "Entrar"
@@ -213,11 +231,7 @@ function LoginFormContent() {
 export default function LoginPage() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen bg-background flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-gold animate-spin" />
-        </div>
-      }
+      fallback={<EsqueletoAcesso campos={2} />}
     >
       <LoginFormContent />
     </Suspense>

@@ -33,6 +33,7 @@ import {
 import { formatWhatsApp, getWhatsAppUrl } from "@/lib/utils";
 import type { Cliente } from "@/types/database";
 import { normalizarTelefone, soDigitos } from "@/lib/formatos";
+import { AvisoDemora, Esqueleto } from "@/components/ui/esqueleto";
 
 export default function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -92,7 +93,9 @@ export default function ClientesPage() {
         <div>
           <h2 className="text-2xl font-bold text-foreground">Clientes</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {clientes.length} cliente{clientes.length !== 1 ? "s" : ""} cadastrado{clientes.length !== 1 ? "s" : ""}
+            {isLoading
+              ? "Carregando..."
+              : `${clientes.length} cliente${clientes.length !== 1 ? "s" : ""} cadastrado${clientes.length !== 1 ? "s" : ""}`}
           </p>
         </div>
         <Button onClick={() => setFormOpen(true)} className="w-full sm:w-auto">
@@ -129,7 +132,7 @@ export default function ClientesPage() {
                 <TableRow key={i}>
                   {Array.from({ length: 4 }).map((_, j) => (
                     <TableCell key={j}>
-                      <div className="h-4 rounded bg-realce/5 animate-pulse w-3/4" />
+                      <Esqueleto className="h-4 w-3/4" />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -210,6 +213,7 @@ export default function ClientesPage() {
             )}
           </TableBody>
         </Table>
+        {isLoading && <AvisoDemora />}
       </div>
 
       {/* Form Modal */}

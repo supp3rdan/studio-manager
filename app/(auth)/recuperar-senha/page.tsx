@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
+import { EsqueletoAcesso } from "@/components/ui/esqueleto";
 
 const recuperarSchema = z.object({
   email: z.string().email("Informe um e-mail válido"),
@@ -211,11 +212,7 @@ function RecuperarSenhaContent() {
 export default function RecuperarSenhaPage() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center bg-background">
-          <Loader2 className="w-8 h-8 animate-spin text-gold" />
-        </div>
-      }
+      fallback={<EsqueletoAcesso campos={1} />}
     >
       <RecuperarSenhaContent />
     </Suspense>

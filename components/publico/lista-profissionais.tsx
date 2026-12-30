@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Loader2, Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import { AvatarProfissional } from "@/components/tema/avatar-profissional";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { listarProfissionais, type ProfissionalLista } from "@/lib/queries/perfis";
 import { getProfissao, nomeProfissao } from "@/lib/profissoes";
 import { cn } from "@/lib/utils";
+import { Carregando, Esqueleto } from "@/components/ui/esqueleto";
 
 /** Minúsculas e sem acento: "cilios" encontra "Cílios". */
 const normalizar = (texto: string) =>
@@ -59,9 +60,19 @@ export function ListaProfissionais() {
       </h2>
 
       {estado === "carregando" && (
-        <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-          <Loader2 className="w-4 h-4 animate-spin" /> Carregando profissionais...
-        </p>
+        <Carregando texto="Carregando profissionais" className="space-y-2">
+          <Esqueleto className="h-10 rounded-lg mb-4" />
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4">
+              <Esqueleto className="w-10 h-10 novo:w-12 novo:h-12 rounded-xl shrink-0" />
+              <div className="flex-1 space-y-2">
+                <Esqueleto className="h-4 w-2/5" />
+                <Esqueleto className="h-3 w-3/5" />
+                <Esqueleto className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </Carregando>
       )}
 
       {estado === "erro" && (

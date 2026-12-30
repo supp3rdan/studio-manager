@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { getConfigExpediente, salvarConfigExpediente, type DiaExpediente } from "@/lib/queries/expediente";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
+import { Esqueleto } from "@/components/ui/esqueleto";
 
 const NOMES_DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 // Exibe de segunda a domingo
@@ -82,7 +83,7 @@ export function ExpedienteConfig() {
       {carregando ? (
         <div className="space-y-2">
           {Array.from({ length: 7 }).map((_, i) => (
-            <div key={i} className="h-10 rounded-lg bg-realce/5 animate-pulse" />
+            <Esqueleto key={i} className="h-10 rounded-lg" />
           ))}
         </div>
       ) : (

@@ -41,6 +41,7 @@ import { FichaCliente } from "@/components/clientes/ficha-cliente";
 import { getProfissao, rotuloLocal } from "@/lib/profissoes";
 import { usePerfil } from "@/lib/use-perfil";
 import type { Cliente, Agendamento } from "@/types/database";
+import { Esqueleto } from "@/components/ui/esqueleto";
 
 export default function ClienteDetailPage() {
   const params = useParams();
@@ -82,10 +83,10 @@ export default function ClienteDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="h-8 w-40 bg-realce/5 rounded animate-pulse" />
+        <Esqueleto className="h-8 w-40" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="h-44 bg-surface rounded-xl border border-border animate-pulse" />
-          <div className="md:col-span-2 h-64 bg-surface rounded-xl border border-border animate-pulse" />
+          <Esqueleto className="h-44 bg-surface rounded-xl border border-border" />
+          <Esqueleto className="md:col-span-2 h-64 bg-surface rounded-xl border border-border" />
         </div>
       </div>
     );

@@ -33,6 +33,7 @@ import {
 } from "@/lib/utils";
 import { rotuloLocalNeutro } from "@/lib/profissoes";
 import type { Agendamento } from "@/types/database";
+import { AvisoDemora, Esqueleto } from "@/components/ui/esqueleto";
 
 /** Verifica se o agendamento pode ser cancelado pelo cliente (> 2h de antecedência) */
 function podeCancelar(ag: Agendamento): boolean {
@@ -186,7 +187,7 @@ export default function ClienteAgendamentosPage() {
                 <TableRow key={i}>
                   {Array.from({ length: 7 }).map((_, j) => (
                     <TableCell key={j}>
-                      <div className="h-4 rounded bg-realce/5 animate-pulse w-3/4" />
+                      <Esqueleto className="h-4 w-3/4" />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -358,6 +359,7 @@ export default function ClienteAgendamentosPage() {
             )}
           </TableBody>
         </Table>
+        {isLoading && <AvisoDemora />}
       </div>
 
       <ReagendamentoModal

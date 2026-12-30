@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TrendingUp, CalendarCheck, Clock, DollarSign } from "lucide-react";
 import { toast } from "sonner";
@@ -26,34 +26,41 @@ export default function DashboardPage() {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [faturamento, setFaturamento] = useState<FaturamentoMensal[]>([]);
   const [pagamentos, setPagamentos] = useState<PagamentoPorMetodo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [carregando, setCarregando] = useState({ metricas: true, faturamento: true, pagamentos: true });
 
-  const load = useCallback(async () => {
-    try {
-      const perfil = await getPerfilAtual();
-      if (perfil?.tipo_usuario === "cliente") {
-        router.replace("/cliente/agendamentos");
-        return;
-      }
-
-      const [m, f, p] = await Promise.all([
-        getDashboardMetrics(),
-        getFaturamentoMensal(),
-        getPagamentoPorMetodo(),
-      ]);
-      setMetrics(m);
-      setFaturamento(f);
-      setPagamentos(p);
-    } catch {
-      toast.error("Erro ao carregar métricas");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [router]);
-
+  // Cada bloco aparece assim que chega, sem esperar os outros
   useEffect(() => {
-    load();
-  }, [load]);
+    let atual = true;
+    const mostrar = <T,>(
+      bloco: keyof typeof carregando,
+      consulta: Promise<T>,
+      guardar: (valor: T) => void
+    ) =>
+      consulta
+        .then((valor) => atual && guardar(valor))
+        .catch(() => atual && toast.error("Erro ao carregar métricas", { id: "painel" }))
+        .finally(() => atual && setCarregando((c) => ({ ...c, [bloco]: false })));
+
+    getPerfilAtual()
+      .then((perfil) => {
+        if (!atual) return;
+        if (perfil?.tipo_usuario === "cliente") {
+          router.replace("/cliente/agendamentos");
+          return;
+        }
+        mostrar("metricas", getDashboardMetrics(), setMetrics);
+        mostrar("faturamento", getFaturamentoMensal(), setFaturamento);
+        mostrar("pagamentos", getPagamentoPorMetodo(), setPagamentos);
+      })
+      .catch(() => {
+        if (!atual) return;
+        toast.error("Erro ao carregar métricas", { id: "painel" });
+        setCarregando({ metricas: false, faturamento: false, pagamentos: false });
+      });
+    return () => {
+      atual = false;
+    };
+  }, [router]);
 
   return (
     <div className="space-y-6">
@@ -71,7 +78,7 @@ export default function DashboardPage() {
           value={metrics ? formatCurrency(metrics.faturamentoRealizado) : "—"}
           description='Agendamentos com status "Concluído"'
           icon={<DollarSign className="w-5 h-5" />}
-          isLoading={isLoading}
+          isLoading={carregando.metricas}
           highlight
           nivel={
             metrics && metrics.faturamentoRealizado > 0
@@ -85,21 +92,21 @@ export default function DashboardPage() {
           value={metrics ? formatCurrency(metrics.faturamentoPrevisto) : "—"}
           description='Status "Agendado" e "Confirmado"'
           icon={<TrendingUp className="w-5 h-5" />}
-          isLoading={isLoading}
+          isLoading={carregando.metricas}
         />
         <MetricCard
           title="Atendimentos Concluídos"
           value={metrics ? String(metrics.atendimentosConcluidos) : "—"}
           description="Total de serviços realizados"
           icon={<CalendarCheck className="w-5 h-5" />}
-          isLoading={isLoading}
+          isLoading={carregando.metricas}
         />
         <MetricCard
           title="Agendamentos Pendentes"
           value={metrics ? String(metrics.agendamentosPendentes) : "—"}
           description="Agendados + Confirmados"
           icon={<Clock className="w-5 h-5" />}
-          isLoading={isLoading}
+          isLoading={carregando.metricas}
         />
       </div>
 
@@ -113,7 +120,7 @@ export default function DashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
-              <RevenueChart data={faturamento} isLoading={isLoading} />
+              <RevenueChart data={faturamento} isLoading={carregando.faturamento} />
             </CardContent>
           </Card>
         </div>
@@ -125,7 +132,7 @@ export default function DashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
-              <PaymentChart data={pagamentos} isLoading={isLoading} />
+              <PaymentChart data={pagamentos} isLoading={carregando.pagamentos} />
             </CardContent>
           </Card>
         </div>

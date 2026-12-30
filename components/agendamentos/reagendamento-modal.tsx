@@ -5,8 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, CalendarIcon, Clock } from "lucide-react";
-import { format, parseISO } from "date-fns";
+import { CalendarIcon, Clock } from "lucide-react";
+import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   Dialog,
@@ -20,19 +20,14 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
-import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
 import { avisarHorarioLiberado } from "@/lib/queries/agendamentos";
-import { formatDateTime, cn, toManausISO } from "@/lib/utils";
+import { formatDateTime, formatTime, cn, toManausISO } from "@/lib/utils";
 import type { Agendamento } from "@/types/database";
 import { ErroCampo } from "@/components/ui/erro-campo";
+import { Espera } from "@/components/ui/espera";
+import { GradeHorarios } from "@/components/agendamentos/grade-horarios";
+import { useHorarios } from "@/lib/use-horarios";
 
 const schema = z.object({
   data: z.string().min(1, "Selecione a data"),
@@ -56,9 +51,8 @@ export function ReagendamentoModal({
   profissionalId,
   modo = "profissional",
 }: ReagendamentoModalProps) {
-  const [slots, setSlots] = useState<string[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [calendarioAberto, setCalendarioAberto] = useState(false);
 
   const { handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -69,34 +63,27 @@ export function ReagendamentoModal({
   const selectedDate = watch("data");
   const selectedHora = watch("hora");
 
-  const handleDateSelect = async (date: Date | undefined) => {
-    if (!date || !agendamento) return;
-    const dateStr = format(date, "yyyy-MM-dd");
-    setValue("data", dateStr);
+  const consulta = useHorarios(
+    open && agendamento ? profissionalId : undefined,
+    selectedDate,
+    agendamento?.servicos?.duracao_minutos ?? 30
+  );
+
+  const handleDateSelect = (date: Date | undefined) => {
+    if (!date) return;
+    setValue("data", format(date, "yyyy-MM-dd"), { shouldValidate: true });
     setValue("hora", "");
-    setSlots([]);
-    setLoadingSlots(true);
-    try {
-      const duracao = agendamento.servicos?.duracao_minutos ?? 30;
-      const available = await getHorariosDisponiveis(profissionalId, dateStr, duracao);
-      // Converte ISO strings para HH:mm se necessário
-      const formatted = available.map((s) => {
-        if (s.includes("T")) return format(parseISO(s), "HH:mm");
-        return s;
-      });
-      setSlots(formatted);
-    } catch {
-      toast.error("Erro ao carregar horários disponíveis");
-    } finally {
-      setLoadingSlots(false);
-    }
+    setCalendarioAberto(false);
   };
 
   const onSubmit = async (data: FormData) => {
     if (!agendamento) return;
     setSubmitting(true);
     try {
-      const novaDataHora = toManausISO(data.data, data.hora);
+      const novaDataHora = toManausISO(
+        data.data,
+        data.hora.length === 5 ? data.hora : formatTime(data.hora)
+      );
 
       if (modo === "cliente") {
         const res = await fetch(`/api/agendamentos/${agendamento.id}/reagendar`, {
@@ -123,7 +110,6 @@ export function ReagendamentoModal({
       }
 
       reset();
-      setSlots([]);
       onClose();
     } catch (err: any) {
       toast.error(err?.message || "Erro ao reagendar agendamento");
@@ -134,7 +120,6 @@ export function ReagendamentoModal({
 
   const handleClose = () => {
     reset();
-    setSlots([]);
     onClose();
   };
 
@@ -179,7 +164,7 @@ export function ReagendamentoModal({
           {/* Seletor de Data */}
           <div className="space-y-1.5">
             <Label>Nova Data</Label>
-            <Popover>
+            <Popover open={calendarioAberto} onOpenChange={setCalendarioAberto}>
               <PopoverTrigger asChild>
                 <Button
                   type="button"
@@ -212,31 +197,17 @@ export function ReagendamentoModal({
           {/* Seletor de Horário */}
           <div className="space-y-1.5">
             <Label>Novo Horário</Label>
-            {loadingSlots ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground py-2">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Carregando horários disponíveis...
-              </div>
-            ) : slots.length > 0 ? (
-              <Select
-                value={selectedHora}
-                onValueChange={(v) => setValue("hora", v)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecionar horário" />
-                </SelectTrigger>
-                <SelectContent>
-                  {slots.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : selectedDate ? (
-              <p className="text-sm text-muted-foreground py-2">
-                Nenhum horário disponível nesta data.
-              </p>
+            {selectedDate ? (
+              <GradeHorarios
+                consulta={consulta}
+                valor={selectedHora}
+                onEscolher={(h) => setValue("hora", h, { shouldValidate: true })}
+                vazio={
+                  <p className="text-sm text-muted-foreground py-2">
+                    Nenhum horário disponível nesta data.
+                  </p>
+                }
+              />
             ) : (
               <p className="text-sm text-muted-foreground py-2">
                 Selecione uma data para ver os horários.
@@ -251,10 +222,7 @@ export function ReagendamentoModal({
             </Button>
             <Button type="submit" disabled={submitting}>
               {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                  Reagendando...
-                </>
+                <Espera id="remarcar">Remarcando...</Espera>
               ) : (
                 "Confirmar Reagendamento"
               )}

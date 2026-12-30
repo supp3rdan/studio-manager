@@ -35,6 +35,7 @@ import {
 import { rotuloLocal } from "@/lib/profissoes";
 import { usePerfil } from "@/lib/use-perfil";
 import type { Agendamento, ListaEsperaProfissional, StatusAgendamento } from "@/types/database";
+import { AvisoDemora, Esqueleto } from "@/components/ui/esqueleto";
 
 const ALL_STATUSES: StatusAgendamento[] = [
   "Agendado", "Confirmado", "Concluído", "Cancelado", "Não Compareceu",
@@ -175,7 +176,7 @@ export default function AgendamentosPage() {
   const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
-  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [etapaPDF, setEtapaPDF] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editingAgendamento, setEditingAgendamento] = useState<Agendamento | null>(null);
   const [reagendamentoOpen, setReagendamentoOpen] = useState(false);
@@ -248,7 +249,7 @@ export default function AgendamentosPage() {
 
   const handleGeneratePDF = async () => {
     if (filtered.length === 0) { toast.error("Nenhum agendamento para exportar."); return; }
-    setIsGeneratingPDF(true);
+    setEtapaPDF("Preparando...");
     try {
       const tema = document.documentElement.dataset.tema;
       const negocio = perfil?.nome_studio?.trim();
@@ -264,12 +265,12 @@ export default function AgendamentosPage() {
               ? "Aguardando confirmação"
               : statusFilter,
         tema: ehTema(tema) ? tema : undefined,
-      });
+      }, setEtapaPDF);
       toast.success("Relatório gerado e baixado com sucesso!");
     } catch (err: any) {
       toast.error("Erro ao gerar relatório", { description: err?.message });
     } finally {
-      setIsGeneratingPDF(false);
+      setEtapaPDF(null);
     }
   };
 
@@ -285,18 +286,20 @@ export default function AgendamentosPage() {
         <div>
           <h2 className="text-2xl font-bold text-foreground">Agendamentos</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {agendamentos.length} agendamento{agendamentos.length !== 1 ? "s" : ""} no total
+            {isLoading
+              ? "Carregando..."
+              : `${agendamentos.length} agendamento${agendamentos.length !== 1 ? "s" : ""} no total`}
           </p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <Button
             variant="outline"
             onClick={handleGeneratePDF}
-            disabled={isGeneratingPDF || isLoading}
+            disabled={!!etapaPDF || isLoading}
             className="w-full sm:w-auto"
           >
-            {isGeneratingPDF ? (
-              <><Loader2 className="w-4 h-4 animate-spin" />Gerando...</>
+            {etapaPDF ? (
+              <><Loader2 className="w-4 h-4 animate-spin" /><span role="status">{etapaPDF}</span></>
             ) : (
               <><FileDown className="w-4 h-4" />Gerar relatório</>
             )}
@@ -460,7 +463,7 @@ export default function AgendamentosPage() {
                   <TableRow key={i}>
                     {Array.from({ length: 8 }).map((_, j) => (
                       <TableCell key={j}>
-                        <div className="h-4 rounded bg-realce/5 animate-pulse w-3/4" />
+                        <Esqueleto className="h-4 w-3/4" />
                       </TableCell>
                     ))}
                   </TableRow>
@@ -577,6 +580,7 @@ export default function AgendamentosPage() {
               )}
             </TableBody>
           </Table>
+          {isLoading && <AvisoDemora />}
         </div>
       )}
 

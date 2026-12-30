@@ -96,6 +96,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [conflitos, setConflitos] = useState<ConflitoAgenda[]>([]);
   const [payloadPendente, setPayloadPendente] = useState<Payload | null>(null);
+  const [etapa, setEtapa] = useState("Salvando...");
   const [salvandoForcado, setSalvandoForcado] = useState(false);
 
   const {
@@ -223,6 +224,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
     try {
       // Checa conflito só quando há horário definido e o agendamento está ativo
       if (data.hora && STATUS_ATIVOS.includes(data.status)) {
+        setEtapa("Conferindo a agenda...");
         const duracao = servicos.find((s) => s.id === data.servico_id)?.duracao_minutos ?? 30;
         try {
           const encontrados = await getConflitosAgenda(payload.data_hora, duracao, agendamento?.id);
@@ -235,6 +237,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
           console.warn("[conflitos_agenda] checagem indisponível:", err);
         }
       }
+      setEtapa("Salvando...");
       await salvar(payload);
     } catch (err: any) {
       toast.error("Erro ao salvar agendamento", { description: err?.message });
@@ -497,7 +500,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
-                <><Loader2 className="w-4 h-4 animate-spin" />Salvando...</>
+                <><Loader2 className="w-4 h-4 animate-spin" /><span role="status">{etapa}</span></>
               ) : isEditing ? "Salvar Alterações" : "Criar Agendamento"}
             </Button>
           </DialogFooter>

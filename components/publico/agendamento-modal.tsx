@@ -39,13 +39,15 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { createClient } from "@/lib/supabase/client";
 import { formatCurrency, getWhatsAppUrl, cn, toManausISO, formatTime } from "@/lib/utils";
-import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
 import { PaymentSelector } from "@/components/ui/payment-selector";
 import { getProfissao } from "@/lib/profissoes";
 import type { Perfil, Servico } from "@/types/database";
 import { CampoTelefone } from "@/components/ui/campo-telefone";
 import { mascararTelefone, normalizarTelefone, telefoneValido } from "@/lib/formatos";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
+import { Espera } from "@/components/ui/espera";
+import { GradeHorarios } from "@/components/agendamentos/grade-horarios";
+import { useHorarios } from "@/lib/use-horarios";
 
 const schema = z.object({
   data: z.string().min(1, "Selecione a data"),
@@ -81,8 +83,6 @@ export function AgendamentoModal({
   const [isSuccess, setIsSuccess] = useState(false);
   const [agendamentoCriado, setAgendamentoCriado] = useState<any>(null);
   const [clienteUserId, setClienteUserId] = useState<string | null>(null);
-  const [horarios, setHorarios] = useState<string[]>([]);
-  const [loadingHorarios, setLoadingHorarios] = useState(false);
 
   const supabase = createClient();
 
@@ -114,7 +114,6 @@ export function AgendamentoModal({
     if (open) {
       setIsSuccess(false);
       setAgendamentoCriado(null);
-      setHorarios([]);
 
       supabase.auth.getUser().then(async ({ data: { user } }) => {
         if (user) {
@@ -140,33 +139,17 @@ export function AgendamentoModal({
   const watchedData = watch("data");
   const watchedSlot = watch("slot");
 
-  // Load available time slots when date changes
-  useEffect(() => {
-    if (!watchedData || !profissional?.id) {
-      setHorarios([]);
-      setValue("slot", "");
-      return;
-    }
+  const horarios = useHorarios(
+    open ? profissional.id : undefined,
+    watchedData,
+    servico?.duracao_minutos ?? 30
+  );
 
-    setLoadingHorarios(true);
-    setValue("slot", "");
-
-    getHorariosDisponiveis(
-      profissional.id,
-      watchedData,
-      servico?.duracao_minutos ?? 30
-    )
-      // O servidor já remove horários passados (no fuso de Manaus)
-      .then((slots) => setHorarios(slots))
-      .catch((err: Error) => {
-        setHorarios([]);
-        toast.error(err.message || "Erro ao carregar horários disponíveis");
-      })
-      .finally(() => setLoadingHorarios(false));
-  }, [watchedData, profissional?.id, servico?.duracao_minutos, setValue]);
+  // Trocar o dia descarta o horário escolhido
+  useEffect(() => setValue("slot", ""), [watchedData, setValue]);
 
   const [entrandoEspera, setEntrandoEspera] = useState(false);
-  const [entrouEspera, setEntrouEspera] = useState<string | null>(null);
+  const [entrouEspera, setEntrouEspera] = useState<{ data: string; posicao?: number } | null>(null);
 
   const entrarListaEspera = async () => {
     if (!servico || !watchedData) return;
@@ -182,8 +165,8 @@ export function AgendamentoModal({
         p_data: watchedData,
       });
       if (error) throw error;
-      setEntrouEspera(watchedData);
       const posicao = (data as { posicao?: number } | null)?.posicao;
+      setEntrouEspera({ data: watchedData, posicao });
       toast.success(
         posicao && posicao > 1
           ? `Você entrou na lista de espera (${posicao}º lugar).`
@@ -254,7 +237,6 @@ export function AgendamentoModal({
   const handleClose = () => {
     reset();
     setIsSuccess(false);
-    setHorarios([]);
     onClose();
   };
 
@@ -439,17 +421,16 @@ export function AgendamentoModal({
                     <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                     Horário disponível *
                   </Label>
-                  {loadingHorarios ? (
-                    <div className="flex items-center gap-2 py-4 justify-center text-muted-foreground">
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span className="text-xs">Verificando disponibilidade...</span>
-                    </div>
-                  ) : horarios.length === 0 ? (
+                  <GradeHorarios
+                    consulta={horarios}
+                    valor={watchedSlot}
+                    onEscolher={(h) => setValue("slot", h, { shouldValidate: true })}
+                    vazio={
                     <div className="py-4 px-3 text-center text-xs text-muted-foreground border border-dashed border-border rounded-lg space-y-2">
                       <p>Nenhum horário disponível nesta data.</p>
-                      {entrouEspera === watchedData ? (
+                      {entrouEspera?.data === watchedData ? (
                         <p className="text-emerald-400 font-medium">
-                          ✓ Você está na lista de espera. Se abrir um horário, aparece em &quot;Meus Agendamentos&quot; e o profissional pode te chamar no WhatsApp.
+                          ✓ Você está na lista de espera{entrouEspera.posicao ? ` (${entrouEspera.posicao}º lugar)` : ""}. Se abrir um horário, aparece em &quot;Meus Agendamentos&quot; e o profissional pode te chamar no WhatsApp.
                         </p>
                       ) : (
                         <>
@@ -468,38 +449,8 @@ export function AgendamentoModal({
                         </>
                       )}
                     </div>
-                  ) : (
-                    <Controller
-                      name="slot"
-                      control={control}
-                      render={({ field }) => (
-                        <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto pr-1">
-                          {horarios.map((h) => {
-                            const label =
-                              h.length === 5
-                                ? h
-                                : format(new Date(h), "HH:mm");
-                            const isSelected = field.value === h;
-                            return (
-                              <button
-                                key={h}
-                                type="button"
-                                onClick={() => field.onChange(h)}
-                                className={cn(
-                                  "py-2 px-1 rounded-lg border text-xs font-medium transition-all",
-                                  isSelected
-                                    ? "border-gold bg-gold text-gold-contraste shadow-md shadow-gold/20"
-                                    : "border-border bg-background text-foreground hover:border-gold/40 hover:bg-gold/5"
-                                )}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    />
-                  )}
+                    }
+                  />
                   {errors.slot && <ErroCampo id="ag-erro-slot">{errors.slot.message}</ErroCampo>}
                 </div>
               )}
@@ -633,10 +584,7 @@ export function AgendamentoModal({
                   disabled={isSubmitting || !watchedSlot || !clienteUserId}
                 >
                   {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Agendando...
-                    </>
+                    <Espera id="agendar">Agendando...</Espera>
                   ) : !clienteUserId ? (
                     "Faça login para confirmar"
                   ) : (

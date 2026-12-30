@@ -13,7 +13,6 @@ import {
   Search,
   Tag,
   ArrowRight,
-  Loader2,
   Clock,
   User,
   UserPlus,
@@ -45,6 +44,7 @@ import {
 import { AgendamentoModal } from "@/components/publico/agendamento-modal";
 import { categoriasDoPerfil, nomeProfissao } from "@/lib/profissoes";
 import type { Perfil, Servico } from "@/types/database";
+import { EsqueletoPerfilPublico, EsqueletoServicosPublicos } from "@/components/ui/esqueleto";
 
 function PaginaPublicaContent() {
   const params = useParams();
@@ -54,7 +54,9 @@ function PaginaPublicaContent() {
   const servicoIdUrl = searchParams.get("servico");
 
   const [profissional, setProfissional] = useState<Perfil | null>(null);
-  const [servicos, setServicos] = useState<Servico[]>([]);
+  const [servicos, setServicos] = useState<Servico[] | null>(null);
+  const [falhou, setFalhou] = useState<"perfil" | "servicos" | null>(null);
+  const [tentativa, setTentativa] = useState(0);
   const [categoriaAtiva, setCategoriaAtiva] = useState<string | null>(null);
   const [selectedServico, setSelectedServico] = useState<Servico | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -77,30 +79,36 @@ function PaginaPublicaContent() {
       return;
     }
 
+    let atual = true;
     setIsLoading(true);
-    getProfissionalByCodigo(code)
-      .then(async (prof) => {
-        if (!prof) {
-          setProfissional(null);
-          setIsLoading(false);
-          return;
-        }
+    setFalhou(null);
+    (async () => {
+      let etapa: "perfil" | "servicos" = "perfil";
+      try {
+        const prof = await getProfissionalByCodigo(code);
+        if (!atual) return;
         setProfissional(prof);
-        const servs = await getServicosDoProfissional(prof.id);
-        setServicos(servs);
-      })
-      .catch((err) => {
-        console.error(err);
-        setProfissional(null);
-      })
-      .finally(() => {
+        // Mostra o profissional já; os serviços chegam em seguida
         setIsLoading(false);
-      });
-  }, [code]);
+        if (!prof) return;
+        etapa = "servicos";
+        const servs = await getServicosDoProfissional(prof.id);
+        if (atual) setServicos(servs);
+      } catch (err) {
+        console.error(err);
+        if (atual) setFalhou(etapa);
+      } finally {
+        if (atual) setIsLoading(false);
+      }
+    })();
+    return () => {
+      atual = false;
+    };
+  }, [code, tentativa]);
 
   // Se o usuário veio de um login/cadastro com parâmetro ?servico=... e já está logado
   useEffect(() => {
-    if (currentUser && servicoIdUrl && servicos.length > 0 && !modalOpen) {
+    if (currentUser && servicoIdUrl && servicos && !modalOpen) {
       const match = servicos.find((s) => s.id === servicoIdUrl);
       if (match) {
         setSelectedServico(match);
@@ -110,13 +118,13 @@ function PaginaPublicaContent() {
   }, [currentUser, servicoIdUrl, servicos, modalOpen]);
 
   // Só categorias com serviço, na ordem que o profissional definiu
-  const categoriasUsadas = servicos.map((s) => s.categoria);
+  const categoriasUsadas = (servicos ?? []).map((s) => s.categoria);
   const categorias = categoriasDoPerfil(profissional, categoriasUsadas).filter((c) =>
     categoriasUsadas.includes(c)
   );
   const profissao = nomeProfissao(profissional);
 
-  const servicosFiltrados = servicos.filter(
+  const servicosFiltrados = (servicos ?? []).filter(
     (s) => categoriaAtiva === null || s.categoria === categoriaAtiva
   );
 
@@ -144,13 +152,13 @@ function PaginaPublicaContent() {
     router.push(`/register?tipo=cliente&next=${encodeURIComponent(returnUrl)}&msg=agendar`);
   };
 
-  if (isLoading) {
+  if (isLoading) return <EsqueletoPerfilPublico />;
+
+  if (falhou === "perfil") {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 text-gold animate-spin mb-3" />
-        <p className="text-sm text-muted-foreground">
-          Carregando informações do profissional...
-        </p>
+      <div role="alert" className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-4 text-center">
+        <p className="text-sm text-muted-foreground">Não foi possível carregar esta página. Confira sua internet.</p>
+        <Button onClick={() => setTentativa((n) => n + 1)}>Tentar de novo</Button>
       </div>
     );
   }
@@ -269,7 +277,9 @@ function PaginaPublicaContent() {
                   <span className="inline-flex items-center gap-1 font-mono font-bold text-gold bg-gold/10 px-2.5 py-0.5 rounded-md border border-gold/20">
                     #{profissional.codigo_profissional}
                   </span>
-                  <span>{servicos.length} {servicos.length === 1 ? "serviço cadastrado" : "serviços cadastrados"}</span>
+                  {servicos && (
+                    <span>{servicos.length} {servicos.length === 1 ? "serviço cadastrado" : "serviços cadastrados"}</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -295,11 +305,26 @@ function PaginaPublicaContent() {
             <h2 className="text-lg font-bold text-foreground">
               Catálogo de Serviços
             </h2>
-            <span className="text-xs text-muted-foreground">
-              {servicosFiltrados.length} {servicosFiltrados.length !== 1 ? "disponíveis" : "disponível"}
-            </span>
+            {servicos && (
+              <span className="text-xs text-muted-foreground">
+                {servicosFiltrados.length} {servicosFiltrados.length !== 1 ? "disponíveis" : "disponível"}
+              </span>
+            )}
           </div>
 
+          {servicos === null ? (
+            falhou ? (
+              <div role="alert" className="p-8 text-center rounded-2xl border border-border bg-surface space-y-3 text-sm">
+                <p>Não foi possível carregar os serviços.</p>
+                <Button variant="outline" size="sm" onClick={() => setTentativa((n) => n + 1)}>
+                  Tentar de novo
+                </Button>
+              </div>
+            ) : (
+              <EsqueletoServicosPublicos />
+            )
+          ) : (
+          <>
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             {[null, ...categorias].map((cat) => (
               <button
@@ -392,6 +417,8 @@ function PaginaPublicaContent() {
                 </Card>
               ))}
             </div>
+          )}
+          </>
           )}
         </div>
       </main>
@@ -488,12 +515,7 @@ function PaginaPublicaContent() {
 export default function PaginaPublicaProfissional() {
   return (
     <Suspense
-      fallback={
-        <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-          <Loader2 className="w-8 h-8 text-gold animate-spin mb-3" />
-          <p className="text-sm text-muted-foreground">Carregando...</p>
-        </div>
-      }
+      fallback={<EsqueletoPerfilPublico />}
     >
       <PaginaPublicaContent />
     </Suspense>

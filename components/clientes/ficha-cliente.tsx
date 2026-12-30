@@ -13,6 +13,7 @@ import {
 import { excluirFicha, getFicha, salvarFicha } from "@/lib/queries/fichas";
 import { cn } from "@/lib/utils";
 import type { FichaCliente as Ficha, PressaoMassagem } from "@/types/database";
+import { Esqueleto } from "@/components/ui/esqueleto";
 
 const AREAS = [
   "Cabeça", "Pescoço", "Ombros", "Braços", "Mãos", "Costas superior", "Lombar",
@@ -174,7 +175,7 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
         )}
       </div>
 
-      {estado === "carregando" && <div className="h-16 rounded-lg bg-realce/5 animate-pulse" />}
+      {estado === "carregando" && <Esqueleto className="h-16 rounded-lg" />}
       {estado === "erro" && (
         <div className="flex items-center justify-between gap-3 text-sm">
           <span>Não foi possível carregar a ficha.</span>

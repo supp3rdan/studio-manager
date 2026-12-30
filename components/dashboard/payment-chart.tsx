@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { formatCurrency } from "@/lib/utils";
 import type { PagamentoPorMetodo } from "@/types/database";
+import { Esqueleto } from "@/components/ui/esqueleto";
 
 const COLORS = [
   "rgb(var(--grafico-1))",
@@ -42,7 +43,7 @@ export function PaymentChart({ data, isLoading }: PaymentChartProps) {
   if (isLoading) {
     return (
       <div className="h-64 flex items-center justify-center">
-        <div className="w-48 h-48 rounded-full bg-realce/5 animate-pulse" />
+        <Esqueleto className="w-48 h-48 rounded-full" />
       </div>
     );
   }
