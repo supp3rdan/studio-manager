@@ -34,6 +34,7 @@ import { formatWhatsApp, getWhatsAppUrl } from "@/lib/utils";
 import type { Cliente } from "@/types/database";
 import { normalizarTelefone, soDigitos } from "@/lib/formatos";
 import { AvisoDemora, Esqueleto } from "@/components/ui/esqueleto";
+import { useOcupado } from "@/lib/use-ocupado";
 
 export default function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -41,6 +42,8 @@ export default function ClientesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [editingCliente, setEditingCliente] = useState<Cliente | null>(null);
+
+  const { ocupado, executar } = useOcupado();
 
   const load = useCallback(async () => {
     try {
@@ -68,8 +71,8 @@ export default function ClientesPage() {
   const handleDelete = async (id: string) => {
     try {
       await deleteCliente(id);
+      setClientes((lista) => lista.filter((c) => c.id !== id));
       toast.success("Cliente removido com sucesso");
-      load();
     } catch {
       toast.error("Erro ao remover cliente");
     }
@@ -145,7 +148,11 @@ export default function ClientesPage() {
               </TableRow>
             ) : (
               filtered.map((cliente) => (
-                <TableRow key={cliente.id}>
+                <TableRow
+                  key={cliente.id}
+                  aria-busy={ocupado(cliente.id)}
+                  className={ocupado(cliente.id) ? "opacity-50 pointer-events-none" : undefined}
+                >
                   <TableCell className="font-medium text-foreground">
                     <Link
                       href={`/clientes/${cliente.id}`}
@@ -200,7 +207,7 @@ export default function ClientesPage() {
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDelete(cliente.id)}>
+                            <AlertDialogAction onClick={() => executar(cliente.id, () => handleDelete(cliente.id))}>
                               Remover
                             </AlertDialogAction>
                           </AlertDialogFooter>

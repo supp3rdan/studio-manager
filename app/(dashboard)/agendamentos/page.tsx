@@ -36,6 +36,8 @@ import { rotuloLocal } from "@/lib/profissoes";
 import { usePerfil } from "@/lib/use-perfil";
 import type { Agendamento, ListaEsperaProfissional, StatusAgendamento } from "@/types/database";
 import { AvisoDemora, Esqueleto } from "@/components/ui/esqueleto";
+import { useOcupado } from "@/lib/use-ocupado";
+import { otimista } from "@/lib/otimista";
 
 const ALL_STATUSES: StatusAgendamento[] = [
   "Agendado", "Confirmado", "Concluído", "Cancelado", "Não Compareceu",
@@ -62,7 +64,7 @@ function aguardandoConfirmacao(ag: Agendamento): boolean {
  * Abre o WhatsApp da cliente com mensagem pronta e o link de confirmação
  * (/a/[token]): ela confirma com um clique e o status vira "Confirmado".
  */
-function pedirConfirmacaoWhatsApp(ag: Agendamento, onEnviado: () => void) {
+function pedirConfirmacaoWhatsApp(ag: Agendamento, onMudar: (patch: Partial<Agendamento>) => void) {
   const base = getWhatsAppUrl(ag.clientes?.whatsapp);
   if (!base) return;
   const nome = (ag.clientes?.nome ?? "").split(" ")[0];
@@ -73,9 +75,13 @@ function pedirConfirmacaoWhatsApp(ag: Agendamento, onEnviado: () => void) {
     (link ? `\n\nConfirme por aqui (é só um clique): ${link}` : " Posso confirmar?");
   window.open(`${base}?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
   // Registra que a confirmação foi pedida (reaproveita lembrete_enviado_em)
-  updateAgendamento(ag.id, { lembrete_enviado_em: new Date().toISOString() })
-    .then(onEnviado)
-    .catch(() => {});
+  const lembrete_enviado_em = new Date().toISOString();
+  void otimista({
+    aplicar: () => onMudar({ lembrete_enviado_em }),
+    desfazer: () => onMudar({ lembrete_enviado_em: ag.lembrete_enviado_em }),
+    salvar: () => updateAgendamento(ag.id, { lembrete_enviado_em }),
+    erro: "Não foi possível registrar o pedido de confirmação",
+  });
 }
 
 function pedirWhatsAppListaEspera(e: ListaEsperaProfissional, codigo: string | null) {
@@ -94,41 +100,45 @@ type ViewMode = "lista" | "calendario";
 // ── Inline status selector per row ──────────────────────────────────────────
 function StatusSelector({
   agendamento,
-  onUpdated,
+  onMudar,
 }: {
   agendamento: Agendamento;
-  onUpdated: () => void;
+  onMudar: (patch: Partial<Agendamento>) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { ocupado, executar } = useOcupado();
+  const salvando = ocupado(agendamento.id);
 
-  const handleSelect = async (status: StatusAgendamento) => {
-    if (status === agendamento.status) { setOpen(false); return; }
-    setLoading(true);
-    try {
-      await updateAgendamento(agendamento.id, { status });
-      if (STATUS_ATIVOS.includes(agendamento.status) && !STATUS_ATIVOS.includes(status)) {
-        avisarHorarioLiberado(agendamento.data_hora);
-      }
-      toast.success(`Status alterado para "${status}"`);
-      onUpdated();
-    } catch {
-      toast.error("Erro ao alterar status");
-    } finally {
-      setLoading(false);
-      setOpen(false);
-    }
+  const handleSelect = (status: StatusAgendamento) => {
+    setOpen(false);
+    const anterior = agendamento.status;
+    if (status === anterior) return;
+    void executar(agendamento.id, () =>
+      otimista({
+        aplicar: () => onMudar({ status }),
+        desfazer: () => onMudar({ status: anterior }),
+        salvar: () => updateAgendamento(agendamento.id, { status }),
+        aoConfirmar: () => {
+          // A lista de espera só é avisada depois que o servidor confirma
+          if (STATUS_ATIVOS.includes(anterior) && !STATUS_ATIVOS.includes(status)) {
+            avisarHorarioLiberado(agendamento.data_hora);
+          }
+          toast.success(`Status alterado para "${status}"`);
+        },
+        erro: "Não foi possível alterar o status",
+      })
+    );
   };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
-          disabled={loading}
+          disabled={salvando}
+          aria-busy={salvando}
           className={cn(
             "inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border transition-opacity",
             "hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-gold/30",
-            loading && "opacity-50 pointer-events-none",
             getStatusColor(agendamento.status)
           )}
         >
@@ -186,6 +196,10 @@ export default function AgendamentosPage() {
   const [listaEspera, setListaEspera] = useState<ListaEsperaProfissional[]>([]);
   const [codigoProfissional, setCodigoProfissional] = useState<string | null>(null);
 
+  const { ocupado, executar } = useOcupado();
+  const mudar = (id: string, patch: Partial<Agendamento>) =>
+    setAgendamentos((lista) => lista.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+
   const load = useCallback(async () => {
     getListaEsperaProfissional().then(setListaEspera).catch(() => setListaEspera([]));
     try {
@@ -240,8 +254,8 @@ export default function AgendamentosPage() {
     try {
       await deleteAgendamento(id);
       if (alvo && STATUS_ATIVOS.includes(alvo.status)) avisarHorarioLiberado(alvo.data_hora);
+      setAgendamentos((lista) => lista.filter((a) => a.id !== id));
       toast.success("Agendamento removido");
-      load();
     } catch {
       toast.error("Erro ao remover agendamento");
     }
@@ -366,9 +380,10 @@ export default function AgendamentosPage() {
                       size="icon"
                       className="h-8 w-8 text-muted-foreground"
                       title="Remover da lista"
-                      onClick={() => handleRemoverEspera(e.id)}
+                      disabled={ocupado(e.id)}
+                      onClick={() => executar(e.id, () => handleRemoverEspera(e.id))}
                     >
-                      <X className="w-3.5 h-3.5" />
+                      {ocupado(e.id) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
                     </Button>
                   </div>
                 </div>
@@ -477,7 +492,7 @@ export default function AgendamentosPage() {
                 </TableRow>
               ) : (
                 filtered.map((ag) => (
-                  <TableRow key={ag.id}>
+                  <TableRow key={ag.id} aria-busy={ocupado(ag.id)} className={cn(ocupado(ag.id) && "opacity-50 pointer-events-none")}>
                     <TableCell className="font-medium text-foreground text-sm whitespace-nowrap">
                       {formatDateTime(ag.data_hora)}
                     </TableCell>
@@ -498,7 +513,7 @@ export default function AgendamentosPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col items-start gap-1">
-                        <StatusSelector agendamento={ag} onUpdated={load} />
+                        <StatusSelector agendamento={ag} onMudar={(patch) => mudar(ag.id, patch)} />
                         {ag.status === "Agendado" && ag.lembrete_enviado_em && (
                           <span
                             className="inline-flex items-center gap-1 text-[10px] text-muted-foreground"
@@ -518,7 +533,7 @@ export default function AgendamentosPage() {
                             size="icon"
                             className="h-8 w-8 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10"
                             title="Pedir confirmação no WhatsApp (com link de confirmar)"
-                            onClick={() => pedirConfirmacaoWhatsApp(ag, load)}
+                            onClick={() => pedirConfirmacaoWhatsApp(ag, (patch) => mudar(ag.id, patch))}
                           >
                             <Phone className="w-3.5 h-3.5" />
                           </Button>
@@ -567,7 +582,7 @@ export default function AgendamentosPage() {
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDelete(ag.id)}>
+                              <AlertDialogAction onClick={() => executar(ag.id, () => handleDelete(ag.id))}>
                                 Remover
                               </AlertDialogAction>
                             </AlertDialogFooter>

@@ -12,6 +12,21 @@
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
+  /* Todo toque responde na hora, inclusive em botões feitos à mão */
+  button,
+  a,
+  label,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(button, a, summary, [role="button"]):active:not(:disabled) {
+    filter: brightness(0.88);
+    opacity: 0.8;
+    transition-duration: 0s;
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;

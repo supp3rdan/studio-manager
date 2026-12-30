@@ -16,6 +16,13 @@ export function PwaRegister() {
   const [showPrompt, setShowPrompt] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
 
+  // O Safari do iPhone só mostra o estado pressionado (:active) com este ouvinte
+  useEffect(() => {
+    const nada = () => {};
+    document.addEventListener("touchstart", nada, { passive: true });
+    return () => document.removeEventListener("touchstart", nada);
+  }, []);
+
   useEffect(() => {
     // Register Service Worker
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {

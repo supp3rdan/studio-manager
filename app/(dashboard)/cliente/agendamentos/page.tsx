@@ -34,6 +34,7 @@ import {
 import { rotuloLocalNeutro } from "@/lib/profissoes";
 import type { Agendamento } from "@/types/database";
 import { AvisoDemora, Esqueleto } from "@/components/ui/esqueleto";
+import { useOcupado } from "@/lib/use-ocupado";
 
 /** Verifica se o agendamento pode ser cancelado pelo cliente (> 2h de antecedência) */
 function podeCancelar(ag: Agendamento): boolean {
@@ -55,6 +56,8 @@ export default function ClienteAgendamentosPage() {
   const [cancelando, setCancelando] = useState<string | null>(null);
   const [remarcando, setRemarcando] = useState<Agendamento | null>(null);
   const [listaEspera, setListaEspera] = useState<MinhaListaEspera[]>([]);
+
+  const { ocupado, executar } = useOcupado();
 
   const load = useCallback(async () => {
     getMinhaListaEspera().then(setListaEspera).catch(() => setListaEspera([]));
@@ -158,8 +161,8 @@ export default function ClienteAgendamentosPage() {
                     </Link>
                   )}
                 </div>
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-muted-foreground" onClick={() => handleSairEspera(e.id)}>
-                  <X className="w-3 h-3" /> Sair
+                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-muted-foreground" disabled={ocupado(e.id)} onClick={() => executar(e.id, () => handleSairEspera(e.id))}>
+                  {ocupado(e.id) ? <Loader2 className="w-3 h-3 animate-spin" /> : <X className="w-3 h-3" />} {ocupado(e.id) ? "Saindo..." : "Sair"}
                 </Button>
               </div>
             ))}
@@ -287,7 +290,7 @@ export default function ClienteAgendamentosPage() {
                                 ) : (
                                   <XCircle className="w-3.5 h-3.5" />
                                 )}
-                                Cancelar
+                                {isCancelando ? "Cancelando..." : "Cancelar"}
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>

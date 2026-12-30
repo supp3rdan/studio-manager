@@ -89,6 +89,7 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
   const [editando, setEditando] = useState(false);
   const [consentiu, setConsentiu] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
 
   useEffect(() => {
     let atual = true;
@@ -137,6 +138,7 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
   };
 
   const excluir = async () => {
+    setExcluindo(true);
     try {
       await excluirFicha(clienteId);
       setFicha(null);
@@ -144,6 +146,8 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
       toast.success("Ficha excluída");
     } catch {
       toast.error("Erro ao excluir ficha");
+    } finally {
+      setExcluindo(false);
     }
   };
 
@@ -262,7 +266,9 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
             {ficha && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="ghost" className="mr-auto text-destructive" disabled={salvando}>Excluir ficha</Button>
+                  <Button variant="ghost" className="mr-auto text-destructive" disabled={salvando || excluindo}>
+                    {excluindo ? "Excluindo..." : "Excluir ficha"}
+                  </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
@@ -279,7 +285,7 @@ export function FichaCliente({ clienteId, tipo }: { clienteId: string; tipo: "ma
               </AlertDialog>
             )}
             <Button variant="outline" onClick={() => setEditando(false)} disabled={salvando}>Cancelar</Button>
-            <Button onClick={salvar} disabled={salvando || !consentiu}>
+            <Button onClick={salvar} disabled={salvando || excluindo || !consentiu}>
               {salvando && <Loader2 className="w-4 h-4 animate-spin" />}
               Salvar ficha
             </Button>

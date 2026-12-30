@@ -16,6 +16,7 @@ import {
   X,
   Settings,
   Timer,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,8 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 import { Esqueleto } from "@/components/ui/esqueleto";
+import { useOcupado } from "@/lib/use-ocupado";
+import { otimista } from "@/lib/otimista";
 
 const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -72,6 +75,8 @@ export default function ServicosPage() {
   const [editingDuracao, setEditingDuracao] = useState(false);
   const [duracaoInput, setDuracaoInput] = useState("30");
   const [activeTab, setActiveTab] = useState<"servicos" | "disponibilidade">("servicos");
+
+  const { ocupado, executar } = useOcupado();
 
   const load = useCallback(async () => {
     try {
@@ -117,16 +122,19 @@ export default function ServicosPage() {
     load();
   };
 
-  const handleTogglePromocao = async (servico: Servico) => {
-    try {
-      await togglePromocao(servico.id, !servico.promocao_ativa);
-      toast.success(
-        servico.promocao_ativa ? "Promoção desativada" : "Promoção ativada ✨"
-      );
-      load();
-    } catch (err: any) {
-      toast.error("Erro ao alterar promoção", { description: err?.message });
-    }
+  const handleTogglePromocao = (servico: Servico) => {
+    const ativa = !servico.promocao_ativa;
+    const mudar = (promocao_ativa: boolean) =>
+      setServicos((lista) => lista.map((s) => (s.id === servico.id ? { ...s, promocao_ativa } : s)));
+    void executar(servico.id, () =>
+      otimista({
+        aplicar: () => mudar(ativa),
+        desfazer: () => mudar(!ativa),
+        salvar: () => togglePromocao(servico.id, ativa),
+        aoConfirmar: () => toast.success(ativa ? "Promoção ativada ✨" : "Promoção desativada"),
+        erro: "Não foi possível alterar a promoção",
+      })
+    );
   };
 
   const handleTogglePromocaoTodos = async (ativar: boolean) => {
@@ -158,8 +166,8 @@ export default function ServicosPage() {
   const handleDeleteBloqueio = async (id: string) => {
     try {
       await deleteIndisponibilidade(id);
+      setIndisponibilidades((lista) => lista.filter((b) => b.id !== id));
       toast.success("Bloqueio removido");
-      load();
     } catch {
       toast.error("Erro ao remover bloqueio");
     }
@@ -261,8 +269,8 @@ export default function ServicosPage() {
                   {...ariaErro("erro-duracao-padrao", !duracaoValida)}
                 />
                 <span className="text-xs text-muted-foreground">min</span>
-                <Button size="sm" onClick={handleSalvarDuracao} className="h-7 px-3 text-xs">
-                  Salvar
+                <Button size="sm" disabled={!duracaoValida || ocupado("duracao")} onClick={() => executar("duracao", handleSalvarDuracao)} className="h-7 px-3 text-xs">
+                  {ocupado("duracao") ? "Salvando..." : "Salvar"}
                 </Button>
                 <Button
                   size="sm"
@@ -309,19 +317,22 @@ export default function ServicosPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => handleTogglePromocaoTodos(false)}
+                    disabled={ocupado("promocoes")}
+                    onClick={() => executar("promocoes", () => handleTogglePromocaoTodos(false))}
                     className="h-7 px-3 text-xs border-destructive/30 text-destructive hover:bg-destructive/10"
                   >
+                    {ocupado("promocoes") && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     Desativar todos
                   </Button>
                 )}
                 {!temPromocaoAtiva && (
                   <Button
                     size="sm"
-                    onClick={() => handleTogglePromocaoTodos(true)}
+                    disabled={ocupado("promocoes")}
+                    onClick={() => executar("promocoes", () => handleTogglePromocaoTodos(true))}
                     className="h-7 px-3 text-xs"
                   >
-                    <Star className="w-3.5 h-3.5" />
+                    {ocupado("promocoes") ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Star className="w-3.5 h-3.5" />}
                     Ativar todos
                   </Button>
                 )}
@@ -357,7 +368,11 @@ export default function ServicosPage() {
                     {items.map((servico) => (
                       <div
                         key={servico.id}
-                        className="group relative bg-surface border border-border rounded-xl p-4 hover:border-gold/30 transition-colors"
+                        aria-busy={ocupado(`remover-${servico.id}`)}
+                        className={cn(
+                          "group relative bg-surface border border-border rounded-xl p-4 hover:border-gold/30 transition-colors",
+                          ocupado(`remover-${servico.id}`) && "opacity-50 pointer-events-none"
+                        )}
                       >
                         {/* Badge de promoção */}
                         {servico.promocao_ativa && (
@@ -417,6 +432,8 @@ export default function ServicosPage() {
                           {/* Toggle promoção */}
                           {servico.preco_promocional != null && (
                             <button
+                              disabled={ocupado(servico.id)}
+                              aria-pressed={servico.promocao_ativa}
                               onClick={() => handleTogglePromocao(servico)}
                               title={servico.promocao_ativa ? "Desativar promoção" : "Ativar promoção"}
                               className={cn(
@@ -464,7 +481,7 @@ export default function ServicosPage() {
                               </AlertDialogHeader>
                               <AlertDialogFooter>
                                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDelete(servico.id)}>
+                                <AlertDialogAction onClick={() => executar(`remover-${servico.id}`, () => handleDelete(servico.id))}>
                                   Remover
                                 </AlertDialogAction>
                               </AlertDialogFooter>
@@ -539,7 +556,11 @@ export default function ServicosPage() {
               {indisponibilidades.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface"
+                  aria-busy={ocupado(item.id)}
+                  className={cn(
+                    "flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface",
+                    ocupado(item.id) && "opacity-50 pointer-events-none"
+                  )}
                 >
                   <div className="flex items-center gap-3">
                     <div className={cn(
@@ -598,7 +619,7 @@ export default function ServicosPage() {
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDeleteBloqueio(item.id)}>
+                        <AlertDialogAction onClick={() => executar(item.id, () => handleDeleteBloqueio(item.id))}>
                           Remover
                         </AlertDialogAction>
                       </AlertDialogFooter>
