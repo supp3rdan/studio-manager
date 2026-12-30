@@ -9,12 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { getConfigExpediente, salvarConfigExpediente, type DiaExpediente } from "@/lib/queries/expediente";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const NOMES_DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 // Exibe de segunda a domingo
 const ORDEM = [1, 2, 3, 4, 5, 6, 0];
 const INTERVALOS = [10, 15, 20, 30, 40, 45, 60];
 const BUFFERS = [0, 5, 10, 15, 20, 30, 45, 60];
+
+const horarioInvalido = (d: DiaExpediente) => d.ativo && (!d.inicio || !d.fim || d.fim <= d.inicio);
 
 export function ExpedienteConfig() {
   const [dias, setDias] = useState<DiaExpediente[]>([]);
@@ -40,7 +43,7 @@ export function ExpedienteConfig() {
     setDias((prev) => prev.map((d) => (d.dia_semana === dia ? { ...d, ...patch } : d)));
 
   const salvar = async () => {
-    const invalido = dias.find((d) => d.ativo && d.fim <= d.inicio);
+    const invalido = dias.find(horarioInvalido);
     if (invalido) {
       toast.error(`${NOMES_DIAS[invalido.dia_semana]}: o fim deve ser depois do início.`);
       return;
@@ -120,10 +123,16 @@ export function ExpedienteConfig() {
                         onChange={(e) => atualizarDia(d, { fim: e.target.value })}
                         className="h-8 w-28 bg-background"
                         aria-label={`Fim ${NOMES_DIAS[d]}`}
+                        {...ariaErro(`expediente-${d}`, horarioInvalido(dia))}
                       />
                     </div>
                   ) : (
                     <span className="text-xs text-muted-foreground">Fechado</span>
+                  )}
+                  {horarioInvalido(dia) && (
+                    <ErroCampo id={`expediente-${d}`} className="w-full">
+                      O fim deve ser depois do início.
+                    </ErroCampo>
                   )}
                 </div>
               );

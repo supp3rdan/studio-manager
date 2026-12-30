@@ -15,6 +15,7 @@ import { publicarPerfil } from "@/lib/use-perfil";
 import { cn } from "@/lib/utils";
 import type { Perfil, Servico } from "@/types/database";
 import { CampoMoeda } from "@/components/ui/campo-moeda";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 interface Item {
   nome: string;
@@ -22,6 +23,16 @@ interface Item {
   duracao: string;
   preco: number | null;
   marcado: boolean;
+  /** Já saiu do campo (ou tentou salvar): a partir daí o erro aparece */
+  tocado: boolean;
+}
+
+function errosDoItem(i: Item) {
+  const d = Number(i.duracao);
+  return {
+    preco: Number(i.preco) > 0 ? null : "Informe o preço",
+    duracao: Number.isInteger(d) && d >= 5 && d <= 480 ? null : "Use de 5 a 480 minutos",
+  };
 }
 
 interface ModelosModalProps {
@@ -45,7 +56,7 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
       profissao.modelos
         .filter(([nome]) => !existentes.has(nome.toLocaleLowerCase("pt-BR")))
         .map(([nome, categoria, duracao]) => ({
-          nome, categoria, duracao: String(duracao), preco: null, marcado: false,
+          nome, categoria, duracao: String(duracao), preco: null, marcado: false, tocado: false,
         }))
     );
     // só ao abrir: recarregar os serviços não pode apagar o que foi digitado
@@ -58,24 +69,16 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
   const marcados = itens.filter((i) => i.marcado);
 
   const salvar = async () => {
-    const semPreco = marcados.find((i) => !(Number(i.preco) > 0));
-    if (semPreco) {
-      toast.error(`Informe o preço de "${semPreco.nome}"`);
-      return;
-    }
-    const duracaoInvalida = marcados.find((i) => {
-      const d = Number(i.duracao);
-      return !Number.isInteger(d) || d < 5 || d > 480;
-    });
-    if (duracaoInvalida) {
-      toast.error(`Duração de "${duracaoInvalida.nome}": use de 5 a 480 minutos`);
+    if (marcados.some((i) => Object.values(errosDoItem(i)).some(Boolean))) {
+      setItens((prev) => prev.map((x) => ({ ...x, tocado: true })));
+      toast.error("Confira os campos marcados em vermelho");
       return;
     }
     setSalvando(true);
     try {
       await createServicos(
         marcados.map((i) => ({
-          nome: i.nome, categoria: i.categoria, preco_base: Number(i.preco),
+          nome: i.nome, categoria: i.categoria, preco_base: i.preco!,
           duracao_minutos: Number(i.duracao), preco_promocional: null,
           promocao_ativa: false, tipo: "Tabela Padrão", ativo: true,
         }))
@@ -114,7 +117,9 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
           </p>
         ) : (
           <ul className="space-y-2">
-            {itens.map((item, i) => (
+            {itens.map((item, i) => {
+              const erros = item.tocado ? errosDoItem(item) : { preco: null, duracao: null };
+              return (
               <li
                 key={item.nome}
                 className={cn("rounded-lg border p-3", item.marcado ? "border-gold/50 bg-gold/5" : "border-border")}
@@ -139,7 +144,10 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
                       <CampoMoeda
                         aria-label={`Preço de ${item.nome}`}
                         value={item.preco} onChange={(preco) => alterar(i, { preco })}
+                        onBlur={() => alterar(i, { tocado: true })}
+                        {...ariaErro(`modelo-${i}-preco`, erros.preco)}
                       />
+                      {erros.preco && <ErroCampo id={`modelo-${i}-preco`}>{erros.preco}</ErroCampo>}
                     </label>
                     <label className="text-xs text-muted-foreground space-y-1">
                       <span>Duração (min)</span>
@@ -147,12 +155,16 @@ export function ModelosModal({ open, onClose, perfil, servicos, onCriados }: Mod
                         type="number" inputMode="numeric" min="5" max="480" step="5"
                         aria-label={`Duração de ${item.nome}`}
                         value={item.duracao} onChange={(e) => alterar(i, { duracao: e.target.value })}
+                        onBlur={() => alterar(i, { tocado: true })}
+                        {...ariaErro(`modelo-${i}-duracao`, erros.duracao)}
                       />
+                      {erros.duracao && <ErroCampo id={`modelo-${i}-duracao`}>{erros.duracao}</ErroCampo>}
                     </label>
                   </div>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
         <DialogFooter className="gap-2 pt-2">

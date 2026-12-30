@@ -32,6 +32,7 @@ import { getHorariosDisponiveis } from "@/lib/queries/indisponibilidades";
 import { avisarHorarioLiberado } from "@/lib/queries/agendamentos";
 import { formatDateTime, cn, toManausISO } from "@/lib/utils";
 import type { Agendamento } from "@/types/database";
+import { ErroCampo } from "@/components/ui/erro-campo";
 
 const schema = z.object({
   data: z.string().min(1, "Selecione a data"),
@@ -61,6 +62,7 @@ export function ReagendamentoModal({
 
   const { handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: { data: "", hora: "" },
   });
 
@@ -204,7 +206,7 @@ export function ReagendamentoModal({
                 />
               </PopoverContent>
             </Popover>
-            {errors.data && <p className="text-xs text-destructive">{errors.data.message}</p>}
+            {errors.data && <ErroCampo id="campo-erro-data">{errors.data.message}</ErroCampo>}
           </div>
 
           {/* Seletor de Horário */}
@@ -240,7 +242,7 @@ export function ReagendamentoModal({
                 Selecione uma data para ver os horários.
               </p>
             )}
-            {errors.hora && <p className="text-xs text-destructive">{errors.hora.message}</p>}
+            {errors.hora && <ErroCampo id="campo-erro-hora">{errors.hora.message}</ErroCampo>}
           </div>
 
           <DialogFooter>

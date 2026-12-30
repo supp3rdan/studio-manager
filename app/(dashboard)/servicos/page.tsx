@@ -53,6 +53,7 @@ import { formatCurrency, getCategoriaColor, cn, formatDate, formatTime } from "@
 import type { Servico, Indisponibilidade } from "@/types/database";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -137,12 +138,11 @@ export default function ServicosPage() {
     }
   };
 
+  const duracaoValida = Number(duracaoInput) >= 5 && Number(duracaoInput) <= 480;
+
   const handleSalvarDuracao = async () => {
     const valor = Number(duracaoInput);
-    if (isNaN(valor) || valor < 5 || valor > 480) {
-      toast.error("Duração inválida (5 a 480 minutos)");
-      return;
-    }
+    if (!duracaoValida) return;
     try {
       await updateDuracaoPadrao(valor);
       setDuracaoPadrao(valor);
@@ -255,7 +255,9 @@ export default function ServicosPage() {
                   max="480"
                   value={duracaoInput}
                   onChange={(e) => setDuracaoInput(e.target.value)}
+                  aria-label="Duração padrão em minutos"
                   className="w-20 px-2 py-1 rounded-md border border-border bg-background text-sm text-center"
+                  {...ariaErro("erro-duracao-padrao", !duracaoValida)}
                 />
                 <span className="text-xs text-muted-foreground">min</span>
                 <Button size="sm" onClick={handleSalvarDuracao} className="h-7 px-3 text-xs">
@@ -284,6 +286,10 @@ export default function ServicosPage() {
               </div>
             )}
           </div>
+
+          {editingDuracao && !duracaoValida && (
+            <ErroCampo id="erro-duracao-padrao">Use de 5 a 480 minutos.</ErroCampo>
+          )}
 
           {/* Controle global de promoções */}
           {temPrecoPromocional && (

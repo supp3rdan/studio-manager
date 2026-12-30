@@ -21,6 +21,7 @@ import { createCliente, updateCliente } from "@/lib/queries/clientes";
 import type { Cliente } from "@/types/database";
 import { CampoTelefone } from "@/components/ui/campo-telefone";
 import { mascararTelefone, normalizarTelefone, telefoneValido } from "@/lib/formatos";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const schema = z.object({
   nome: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
@@ -45,6 +46,7 @@ export function ClienteForm({ open, onClose, cliente }: ClienteFormProps) {
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: { nome: "", whatsapp: "" },
   });
 
@@ -99,18 +101,18 @@ export function ClienteForm({ open, onClose, cliente }: ClienteFormProps) {
             <Input
               id="nome"
               placeholder="Nome completo"
-              {...register("nome")}
+              {...register("nome")} {...ariaErro("cliente-erro-nome", errors.nome)}
             />
             {errors.nome && (
-              <p className="text-xs text-destructive">{errors.nome.message}</p>
+              <ErroCampo id="cliente-erro-nome">{errors.nome.message}</ErroCampo>
             )}
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="whatsapp">WhatsApp</Label>
-            <CampoTelefone id="whatsapp" autoComplete="off" {...register("whatsapp")} />
+            <CampoTelefone id="whatsapp" autoComplete="off" {...register("whatsapp")} {...ariaErro("cliente-erro-whatsapp", errors.whatsapp)} />
             {errors.whatsapp && (
-              <p className="text-xs text-destructive">{errors.whatsapp.message}</p>
+              <ErroCampo id="cliente-erro-whatsapp">{errors.whatsapp.message}</ErroCampo>
             )}
           </div>
 

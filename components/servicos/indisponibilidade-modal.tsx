@@ -31,6 +31,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { CalendarIcon } from "lucide-react";
 import { cn, toManausISO } from "@/lib/utils";
 import { createIndisponibilidade } from "@/lib/queries/indisponibilidades";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const schema = z
   .object({
@@ -42,13 +43,11 @@ const schema = z
     hora_fim: z.string().optional(),
     titulo: z.string().optional(),
   })
-  .refine(
-    (d) => {
-      if (d.recorrente) return d.dia_semana != null;
-      return !!d.data;
-    },
-    { message: "Selecione a data ou o dia da semana", path: ["data"] }
-  )
+  .refine((d) => d.recorrente || !!d.data, { message: "Selecione a data", path: ["data"] })
+  .refine((d) => !d.recorrente || d.dia_semana != null, {
+    message: "Selecione o dia da semana",
+    path: ["dia_semana"],
+  })
   .refine(
     (d) =>
       d.tipo === "dia_inteiro" ||
@@ -74,10 +73,11 @@ export function IndisponibilidadeModal({ open, onClose }: IndisponibilidadeModal
     control,
     reset,
     watch,
-    setValue,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: {
       tipo: "dia_inteiro",
       recorrente: false,
@@ -246,6 +246,9 @@ export function IndisponibilidadeModal({ open, onClose }: IndisponibilidadeModal
                   </Select>
                 )}
               />
+              {errors.dia_semana && (
+                <ErroCampo id="campo-erro-dia_semana">{errors.dia_semana.message}</ErroCampo>
+              )}
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -285,7 +288,7 @@ export function IndisponibilidadeModal({ open, onClose }: IndisponibilidadeModal
                   </Popover>
                 )}
               />
-              {errors.data && <p className="text-xs text-destructive">{errors.data.message}</p>}
+              {errors.data && <ErroCampo id="campo-erro-data">{errors.data.message}</ErroCampo>}
             </div>
           )}
 
@@ -299,7 +302,10 @@ export function IndisponibilidadeModal({ open, onClose }: IndisponibilidadeModal
                   type="time"
                   min="07:00"
                   max="21:30"
-                  {...register("hora_inicio")}
+                  {...register("hora_inicio", {
+                    // o erro fica no fim: revalida quando o início muda
+                    onChange: () => trigger("hora_fim"),
+                  })}
                 />
               </div>
               <div className="space-y-1.5">
@@ -309,10 +315,10 @@ export function IndisponibilidadeModal({ open, onClose }: IndisponibilidadeModal
                   type="time"
                   min="07:30"
                   max="22:00"
-                  {...register("hora_fim")}
+                  {...register("hora_fim")} {...ariaErro("campo-erro-hora_fim", errors.hora_fim)}
                 />
                 {errors.hora_fim && (
-                  <p className="text-xs text-destructive">{errors.hora_fim.message}</p>
+                  <ErroCampo id="campo-erro-hora_fim">{errors.hora_fim.message}</ErroCampo>
                 )}
               </div>
             </div>

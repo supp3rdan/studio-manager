@@ -10,6 +10,7 @@ import { Loader2, CheckCircle2, Lock, Eye, EyeOff, ArrowRight } from "lucide-rea
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const redefinirSchema = z
   .object({
@@ -40,9 +41,11 @@ export default function RedefinirSenhaPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    trigger,
+    formState: { errors, touchedFields },
   } = useForm<RedefinirForm>({
     resolver: zodResolver(redefinirSchema),
+    mode: "onTouched",
   });
 
   useEffect(() => {
@@ -206,7 +209,9 @@ export default function RedefinirSenhaPage() {
                     type={showPassword ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="••••••••"
-                    {...register("password")}
+                    {...register("password", {
+                      onChange: () => touchedFields.confirmPassword && trigger("confirmPassword"),
+                    })} {...ariaErro("campo-erro-password", errors.password)}
                     className="w-full pl-10 pr-10 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5 pointer-events-none" />
@@ -223,9 +228,7 @@ export default function RedefinirSenhaPage() {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1.5 text-xs text-destructive">
-                    {errors.password.message}
-                  </p>
+                  <ErroCampo id="campo-erro-password" className="mt-1">{errors.password.message}</ErroCampo>
                 )}
               </div>
 
@@ -242,7 +245,7 @@ export default function RedefinirSenhaPage() {
                     type={showConfirmPassword ? "text" : "password"}
                     autoComplete="new-password"
                     placeholder="••••••••"
-                    {...register("confirmPassword")}
+                    {...register("confirmPassword")} {...ariaErro("campo-erro-confirmPassword", errors.confirmPassword)}
                     className="w-full pl-10 pr-10 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5 pointer-events-none" />
@@ -259,9 +262,7 @@ export default function RedefinirSenhaPage() {
                   </button>
                 </div>
                 {errors.confirmPassword && (
-                  <p className="mt-1.5 text-xs text-destructive">
-                    {errors.confirmPassword.message}
-                  </p>
+                  <ErroCampo id="campo-erro-confirmPassword" className="mt-1">{errors.confirmPassword.message}</ErroCampo>
                 )}
               </div>
 

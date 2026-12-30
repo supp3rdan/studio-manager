@@ -10,6 +10,7 @@ import { Loader2, ArrowLeft, Mail, CheckCircle2, AlertCircle } from "lucide-reac
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const recuperarSchema = z.object({
   email: z.string().email("Informe um e-mail válido"),
@@ -31,6 +32,7 @@ function RecuperarSenhaContent() {
     formState: { errors },
   } = useForm<RecuperarForm>({
     resolver: zodResolver(recuperarSchema),
+    mode: "onTouched",
   });
 
   const onSubmit = async (data: RecuperarForm) => {
@@ -160,15 +162,13 @@ function RecuperarSenhaContent() {
                     type="email"
                     autoComplete="email"
                     placeholder="seuemail@exemplo.com"
-                    {...register("email")}
+                    {...register("email")} {...ariaErro("campo-erro-email", errors.email)}
                     className="w-full pl-10 pr-4 py-3 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-3.5 pointer-events-none" />
                 </div>
                 {errors.email && (
-                  <p className="mt-1.5 text-xs text-destructive">
-                    {errors.email.message}
-                  </p>
+                  <ErroCampo id="campo-erro-email" className="mt-1">{errors.email.message}</ErroCampo>
                 )}
               </div>
 

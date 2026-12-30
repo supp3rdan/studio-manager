@@ -45,6 +45,7 @@ import { getProfissao } from "@/lib/profissoes";
 import type { Perfil, Servico } from "@/types/database";
 import { CampoTelefone } from "@/components/ui/campo-telefone";
 import { mascararTelefone, normalizarTelefone, telefoneValido } from "@/lib/formatos";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const schema = z.object({
   data: z.string().min(1, "Selecione a data"),
@@ -95,6 +96,7 @@ export function AgendamentoModal({
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: {
       data: "",
       slot: "",
@@ -427,7 +429,7 @@ export function AgendamentoModal({
                     </Popover>
                   )}
                 />
-                {errors.data && <p className="text-xs text-destructive">{errors.data.message}</p>}
+                {errors.data && <ErroCampo id="ag-erro-data">{errors.data.message}</ErroCampo>}
               </div>
 
               {/* Horários disponíveis */}
@@ -498,7 +500,7 @@ export function AgendamentoModal({
                       )}
                     />
                   )}
-                  {errors.slot && <p className="text-xs text-destructive">{errors.slot.message}</p>}
+                  {errors.slot && <ErroCampo id="ag-erro-slot">{errors.slot.message}</ErroCampo>}
                 </div>
               )}
 
@@ -562,19 +564,19 @@ export function AgendamentoModal({
                     id="cliente_nome"
                     placeholder="Como podemos te chamar?"
                     className="bg-background"
-                    {...register("cliente_nome")}
+                    {...register("cliente_nome")} {...ariaErro("ag-erro-cliente_nome", errors.cliente_nome)}
                   />
                   {errors.cliente_nome && (
-                    <p className="text-xs text-destructive">{errors.cliente_nome.message}</p>
+                    <ErroCampo id="ag-erro-cliente_nome">{errors.cliente_nome.message}</ErroCampo>
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="cliente_whatsapp">WhatsApp *</Label>
-                    <CampoTelefone id="cliente_whatsapp" className="bg-background" {...register("cliente_whatsapp")} />
+                    <CampoTelefone id="cliente_whatsapp" className="bg-background" {...register("cliente_whatsapp")} {...ariaErro("ag-erro-cliente_whatsapp", errors.cliente_whatsapp)} />
                     {errors.cliente_whatsapp && (
-                      <p className="text-xs text-destructive">{errors.cliente_whatsapp.message}</p>
+                      <ErroCampo id="ag-erro-cliente_whatsapp">{errors.cliente_whatsapp.message}</ErroCampo>
                     )}
                   </div>
 
@@ -588,10 +590,10 @@ export function AgendamentoModal({
                       type="email"
                       placeholder="seu@email.com"
                       className="bg-background"
-                      {...register("cliente_email")}
+                      {...register("cliente_email")} {...ariaErro("ag-erro-cliente_email", errors.cliente_email)}
                     />
                     {errors.cliente_email && (
-                      <p className="text-xs text-destructive">{errors.cliente_email.message}</p>
+                      <ErroCampo id="ag-erro-cliente_email">{errors.cliente_email.message}</ErroCampo>
                     )}
                   </div>
                 </div>

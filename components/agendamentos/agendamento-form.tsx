@@ -45,6 +45,7 @@ import { getProfissao } from "@/lib/profissoes";
 import { usePerfil } from "@/lib/use-perfil";
 import type { Agendamento, Cliente, ConflitoAgenda, Servico } from "@/types/database";
 import { CampoMoeda } from "@/components/ui/campo-moeda";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const schema = z.object({
   cliente_id: z.string().min(1, "Selecione um cliente"),
@@ -107,6 +108,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: {
       cliente_id: "",
       servico_id: "",
@@ -160,14 +162,13 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
     }
   }, [open, agendamento, reset]);
 
-  // RN01 — Auto-fill valor_final when service is selected
-  const servicoId = watch("servico_id");
-  useEffect(() => {
-    if (servicoId) {
-      const servico = servicos.find((s) => s.id === servicoId);
-      if (servico) setValue("valor_final", servico.preco_base);
-    }
-  }, [servicoId, servicos, setValue]);
+  // RN01 — o preço só é preenchido quando a pessoa escolhe o serviço: ao editar,
+  // o valor já combinado não pode ser trocado pelo da tabela.
+  const escolherServico = (id: string) => {
+    setValue("servico_id", id, { shouldValidate: true });
+    const servico = servicos.find((s) => s.id === id);
+    if (servico) setValue("valor_final", servico.preco_base, { shouldValidate: true });
+  };
 
   const watchedData = watch("data");
 
@@ -317,7 +318,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
                 )}
               />
               {errors.data && (
-                <p className="text-xs text-destructive">{errors.data.message}</p>
+                <ErroCampo id="form-erro-data">{errors.data.message}</ErroCampo>
               )}
             </div>
 
@@ -366,7 +367,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
               )}
             />
             {errors.cliente_id && (
-              <p className="text-xs text-destructive">{errors.cliente_id.message}</p>
+              <ErroCampo id="form-erro-cliente_id">{errors.cliente_id.message}</ErroCampo>
             )}
             {alertaFicha && (
               <p className="flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 p-2.5 text-xs text-amber-200">
@@ -383,7 +384,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
               name="servico_id"
               control={control}
               render={({ field }) => (
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select onValueChange={escolherServico} value={field.value}>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecionar serviço..." />
                   </SelectTrigger>
@@ -398,7 +399,7 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
               )}
             />
             {errors.servico_id && (
-              <p className="text-xs text-destructive">{errors.servico_id.message}</p>
+              <ErroCampo id="form-erro-servico_id">{errors.servico_id.message}</ErroCampo>
             )}
           </div>
 
@@ -413,10 +414,10 @@ export function AgendamentoForm({ open, onClose, agendamento }: AgendamentoFormP
             <Controller
               name="valor_final"
               control={control}
-              render={({ field }) => <CampoMoeda id="valor_final" {...field} />}
+              render={({ field }) => <CampoMoeda id="valor_final" {...field} {...ariaErro("form-erro-valor_final", errors.valor_final)} />}
             />
             {errors.valor_final && (
-              <p className="text-xs text-destructive">{errors.valor_final.message}</p>
+              <ErroCampo id="form-erro-valor_final">{errors.valor_final.message}</ErroCampo>
             )}
           </div>
 

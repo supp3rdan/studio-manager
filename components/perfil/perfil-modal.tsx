@@ -23,6 +23,7 @@ import { PROFISSOES, getProfissao, suportaProfissoes, unirCategorias } from "@/l
 import type { Perfil } from "@/types/database";
 import { CampoTelefone } from "@/components/ui/campo-telefone";
 import { mascararTelefone, normalizarTelefone, telefoneValido } from "@/lib/formatos";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const schema = z.object({
   nome: z.string().min(2, "Informe seu nome"),
@@ -60,6 +61,7 @@ export function PerfilModal({
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     values: {
       nome: perfil?.nome ?? "",
       nome_studio: perfil?.nome_studio ?? "",
@@ -168,9 +170,9 @@ export function PerfilModal({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-2">
           <div className="space-y-1.5">
             <Label htmlFor="nome">Seu Nome *</Label>
-            <Input id="nome" {...register("nome")} />
+            <Input id="nome" {...register("nome")} {...ariaErro("perfil-erro-nome", errors.nome)} />
             {errors.nome && (
-              <p className="text-xs text-destructive">{errors.nome.message}</p>
+              <ErroCampo id="perfil-erro-nome">{errors.nome.message}</ErroCampo>
             )}
           </div>
 
@@ -192,11 +194,11 @@ export function PerfilModal({
                   aria-label="Qual é a sua profissão?"
                   placeholder="Qual é a sua profissão?"
                   maxLength={60}
-                  {...register("profissao_personalizada")}
+                  {...register("profissao_personalizada")} {...ariaErro("perfil-erro-profissao_personalizada", errors.profissao_personalizada)}
                 />
               )}
               {profissaoEscolhida === "outro" && errors.profissao_personalizada && (
-                <p className="text-xs text-destructive">{errors.profissao_personalizada.message}</p>
+                <ErroCampo id="perfil-erro-profissao_personalizada">{errors.profissao_personalizada.message}</ErroCampo>
               )}
               <p className="text-xs text-muted-foreground">
                 Seus serviços e agendamentos não mudam. As categorias ficam em Serviços → Categorias.
@@ -215,9 +217,9 @@ export function PerfilModal({
 
           <div className="space-y-1.5">
             <Label htmlFor="whatsapp">WhatsApp de Contato</Label>
-            <CampoTelefone id="whatsapp" {...register("whatsapp")} />
+            <CampoTelefone id="whatsapp" {...register("whatsapp")} {...ariaErro("perfil-erro-whatsapp", errors.whatsapp)} />
             {errors.whatsapp && (
-              <p className="text-xs text-destructive">{errors.whatsapp.message}</p>
+              <ErroCampo id="perfil-erro-whatsapp">{errors.whatsapp.message}</ErroCampo>
             )}
           </div>
 

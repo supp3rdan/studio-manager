@@ -28,6 +28,7 @@ import { createServico, updateServico } from "@/lib/queries/servicos";
 import { duracaoSugerida, getProfissao } from "@/lib/profissoes";
 import type { Servico } from "@/types/database";
 import { CampoMoeda } from "@/components/ui/campo-moeda";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const schema = z
   .object({
@@ -76,6 +77,7 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
+    mode: "onTouched",
     defaultValues: {
       nome: "",
       categoria: "",
@@ -149,8 +151,8 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
           {/* Nome */}
           <div className="space-y-1.5">
             <Label htmlFor="nome">Nome do Serviço *</Label>
-            <Input id="nome" placeholder={`Ex: ${getProfissao(profissao).exemploServico}`} {...register("nome")} />
-            {errors.nome && <p className="text-xs text-destructive">{errors.nome.message}</p>}
+            <Input id="nome" placeholder={`Ex: ${getProfissao(profissao).exemploServico}`} {...register("nome")} {...ariaErro("servico-erro-nome", errors.nome)} />
+            {errors.nome && <ErroCampo id="servico-erro-nome">{errors.nome.message}</ErroCampo>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -187,10 +189,10 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
                 min="5"
                 max="480"
                 step="5"
-                {...register("duracao_minutos", { valueAsNumber: true })}
+                {...register("duracao_minutos", { valueAsNumber: true })} {...ariaErro("servico-erro-duracao_minutos", errors.duracao_minutos)}
               />
               {errors.duracao_minutos && (
-                <p className="text-xs text-destructive">{errors.duracao_minutos.message}</p>
+                <ErroCampo id="servico-erro-duracao_minutos">{errors.duracao_minutos.message}</ErroCampo>
               )}
             </div>
           </div>
@@ -201,10 +203,10 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
             <Controller
               name="preco_base"
               control={control}
-              render={({ field }) => <CampoMoeda id="preco_base" {...field} />}
+              render={({ field }) => <CampoMoeda id="preco_base" {...field} {...ariaErro("servico-erro-preco_base", errors.preco_base)} />}
             />
             {errors.preco_base && (
-              <p className="text-xs text-destructive">{errors.preco_base.message}</p>
+              <ErroCampo id="servico-erro-preco_base">{errors.preco_base.message}</ErroCampo>
             )}
           </div>
 
@@ -243,10 +245,10 @@ export function ServicoForm({ open, onClose, servico, categorias, profissao }: S
               <Controller
               name="preco_promocional"
               control={control}
-              render={({ field }) => <CampoMoeda id="preco_promocional" {...field} />}
+              render={({ field }) => <CampoMoeda id="preco_promocional" {...field} {...ariaErro("servico-erro-preco_promocional", errors.preco_promocional)} />}
             />
               {errors.preco_promocional && (
-                <p className="text-xs text-destructive">{errors.preco_promocional.message}</p>
+                <ErroCampo id="servico-erro-preco_promocional">{errors.preco_promocional.message}</ErroCampo>
               )}
             </div>
 

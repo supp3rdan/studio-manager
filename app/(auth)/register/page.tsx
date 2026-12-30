@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { PROFISSOES, getProfissao } from "@/lib/profissoes";
 import { CampoTelefone } from "@/components/ui/campo-telefone";
 import { normalizarTelefone, telefoneValido } from "@/lib/formatos";
+import { ErroCampo, ariaErro } from "@/components/ui/erro-campo";
 
 const registerSchema = z
   .object({
@@ -73,9 +74,11 @@ function RegisterFormContent() {
     handleSubmit,
     setValue,
     watch,
-    formState: { errors },
+    trigger,
+    formState: { errors, touchedFields },
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
+    mode: "onTouched",
     defaultValues: {
       tipo_usuario: defaultTipo,
       nome: "",
@@ -284,13 +287,11 @@ function RegisterFormContent() {
                   id="nome"
                   type="text"
                   placeholder="Seu nome completo"
-                  {...register("nome")}
+                  {...register("nome")} {...ariaErro("campo-erro-nome", errors.nome)}
                   className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                 />
                 {errors.nome && (
-                  <p className="mt-1 text-xs text-destructive">
-                    {errors.nome.message}
-                  </p>
+                  <ErroCampo id="campo-erro-nome" className="mt-1">{errors.nome.message}</ErroCampo>
                 )}
               </div>
 
@@ -302,11 +303,9 @@ function RegisterFormContent() {
                 >
                   WhatsApp *
                 </label>
-                <CampoTelefone id="whatsapp" className="h-auto px-3.5 py-2.5 border-border" {...register("whatsapp")} />
+                <CampoTelefone id="whatsapp" className="h-auto px-3.5 py-2.5 border-border" {...register("whatsapp")} {...ariaErro("campo-erro-whatsapp", errors.whatsapp)} />
                 {errors.whatsapp && (
-                  <p className="mt-1 text-xs text-destructive">
-                    {errors.whatsapp.message}
-                  </p>
+                  <ErroCampo id="campo-erro-whatsapp" className="mt-1">{errors.whatsapp.message}</ErroCampo>
                 )}
               </div>
 
@@ -318,7 +317,7 @@ function RegisterFormContent() {
                   </label>
                   <select
                     id="profissao"
-                    {...register("profissao")}
+                    {...register("profissao")} {...ariaErro("campo-erro-profissao", errors.profissao)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   >
                     <option value="" disabled>Escolha...</option>
@@ -327,7 +326,7 @@ function RegisterFormContent() {
                     ))}
                   </select>
                   {errors.profissao && (
-                    <p className="mt-1 text-xs text-destructive">{errors.profissao.message}</p>
+                    <ErroCampo id="campo-erro-profissao" className="mt-1">{errors.profissao.message}</ErroCampo>
                   )}
                   {profissaoEscolhida === "outro" && (
                     <input
@@ -335,12 +334,12 @@ function RegisterFormContent() {
                       aria-label="Qual é a sua profissão?"
                       placeholder="Qual é a sua profissão?"
                       maxLength={60}
-                      {...register("profissao_personalizada")}
+                      {...register("profissao_personalizada")} {...ariaErro("campo-erro-profissao_personalizada", errors.profissao_personalizada)}
                       className="mt-2 w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                     />
                   )}
                   {profissaoEscolhida === "outro" && errors.profissao_personalizada && (
-                    <p className="mt-1 text-xs text-destructive">{errors.profissao_personalizada.message}</p>
+                    <ErroCampo id="campo-erro-profissao_personalizada" className="mt-1">{errors.profissao_personalizada.message}</ErroCampo>
                   )}
                   <p className="mt-1 text-xs text-muted-foreground">Você pode mudar depois.</p>
                 </div>
@@ -379,13 +378,11 @@ function RegisterFormContent() {
                   type="email"
                   autoComplete="email"
                   placeholder="seuemail@exemplo.com"
-                  {...register("email")}
+                  {...register("email")} {...ariaErro("campo-erro-email", errors.email)}
                   className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                 />
                 {errors.email && (
-                  <p className="mt-1 text-xs text-destructive">
-                    {errors.email.message}
-                  </p>
+                  <ErroCampo id="campo-erro-email" className="mt-1">{errors.email.message}</ErroCampo>
                 )}
               </div>
 
@@ -403,13 +400,13 @@ function RegisterFormContent() {
                     type="password"
                     autoComplete="new-password"
                     placeholder="Mínimo 8 caracteres"
-                    {...register("password")}
+                    {...register("password", {
+                      onChange: () => touchedFields.confirmPassword && trigger("confirmPassword"),
+                    })} {...ariaErro("campo-erro-password", errors.password)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   {errors.password && (
-                    <p className="mt-1 text-xs text-destructive">
-                      {errors.password.message}
-                    </p>
+                    <ErroCampo id="campo-erro-password" className="mt-1">{errors.password.message}</ErroCampo>
                   )}
                 </div>
 
@@ -425,13 +422,11 @@ function RegisterFormContent() {
                     type="password"
                     autoComplete="new-password"
                     placeholder="Repita a senha"
-                    {...register("confirmPassword")}
+                    {...register("confirmPassword")} {...ariaErro("campo-erro-confirmPassword", errors.confirmPassword)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold transition-colors text-sm"
                   />
                   {errors.confirmPassword && (
-                    <p className="mt-1 text-xs text-destructive">
-                      {errors.confirmPassword.message}
-                    </p>
+                    <ErroCampo id="campo-erro-confirmPassword" className="mt-1">{errors.confirmPassword.message}</ErroCampo>
                   )}
                 </div>
               </div>
