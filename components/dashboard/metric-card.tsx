@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn, getStatusColor } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Esqueleto } from "@/components/ui/esqueleto";
 
@@ -11,6 +11,8 @@ interface MetricCardProps {
   highlight?: boolean;
   /** 0 a 1: enche o frasco no tema Sérum. */
   nivel?: number;
+  /** Pinta o ícone com a cor deste status. */
+  status?: string;
 }
 
 export function MetricCard({
@@ -21,6 +23,7 @@ export function MetricCard({
   isLoading,
   highlight,
   nivel,
+  status,
 }: MetricCardProps) {
   return (
     <Card
@@ -49,7 +52,9 @@ export function MetricCard({
               nivel !== undefined && "serum:hidden",
               highlight
                 ? "bg-gold/10 text-gold"
-                : "bg-realce/5 text-muted-foreground"
+                : status
+                  ? getStatusColor(status)
+                  : "bg-realce/5 text-muted-foreground"
             )}
           >
             {icon}

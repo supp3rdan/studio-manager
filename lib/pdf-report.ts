@@ -21,8 +21,8 @@ interface Paleta {
 
 const STATUS_CLARO: Record<string, Cor> = {
   Agendado: [29, 82, 150],
-  Confirmado: [11, 107, 74],
-  Concluído: [70, 90, 62],
+  Confirmado: [91, 61, 170],
+  Concluído: [11, 107, 74],
   Cancelado: [179, 38, 30],
   "Não Compareceu": [164, 70, 11],
 };
@@ -33,7 +33,7 @@ const PALETAS: Record<TemaId, Paleta> = {
     fundo: [18, 18, 18], faixa: [28, 28, 28], linhaPar: [23, 23, 23], borda: [45, 45, 45],
     texto: [245, 245, 245], suave: [160, 160, 160], destaque: [201, 168, 76], contraste: [10, 10, 10],
     status: {
-      Agendado: [96, 165, 250], Confirmado: [52, 211, 153], Concluído: [201, 168, 76],
+      Agendado: [96, 165, 250], Confirmado: [167, 139, 250], Concluído: [52, 211, 153],
       Cancelado: [248, 113, 113], "Não Compareceu": [251, 146, 60],
     },
   },
@@ -45,12 +45,12 @@ const PALETAS: Record<TemaId, Paleta> = {
   esmalte: {
     fundo: [255, 255, 255], faixa: [253, 226, 234], linhaPar: [255, 247, 250], borda: [245, 206, 218],
     texto: [74, 10, 36], suave: [135, 70, 94], destaque: [196, 18, 63], contraste: [255, 255, 255],
-    status: { ...STATUS_CLARO, Concluído: [107, 58, 158] },
+    status: STATUS_CLARO,
   },
   serum: {
     fundo: [255, 255, 255], faixa: [223, 232, 248], linhaPar: [246, 249, 254], borda: [204, 215, 234],
     texto: [20, 38, 77], suave: [82, 101, 143], destaque: [20, 38, 77], contraste: [255, 255, 255],
-    status: { ...STATUS_CLARO, Concluído: [20, 38, 77] },
+    status: STATUS_CLARO,
   },
 };
 

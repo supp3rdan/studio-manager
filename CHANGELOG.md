@@ -6,6 +6,16 @@ Todas as mudanças significativas do projeto são documentadas aqui.
 
 ---
 
+## [0.18.1] — Dezembro 2026 — Cores de status
+
+> Sem migration.
+
+#### Alterado
+- Concluído passa a verde, igual nos quatro visuais. Confirmado passa a roxo, para não se confundir com ele. Agendado (azul), Cancelado (vermelho) e Não Compareceu (laranja) seguem iguais.
+- Vale para lista, calendário, agenda do dia, histórico, telas do cliente, painel e relatório em PDF.
+
+---
+
 ## [0.18.0] — Dezembro 2026 — Percepção de velocidade
 
 > Sem migration.

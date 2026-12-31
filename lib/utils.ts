@@ -111,8 +111,8 @@ export function getWhatsAppUrl(whatsapp: string | null | undefined): string | nu
 export function getStatusColor(status: string): string {
   const colors: Record<string, string> = {
     Agendado: "text-blue-400 bg-blue-400/10 border-blue-400/20",
-    Confirmado: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
-    Concluído: "text-gold bg-gold/10 border-gold/20",
+    Confirmado: "text-violet-400 bg-violet-400/10 border-violet-400/20",
+    Concluído: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
     Cancelado: "text-red-400 bg-red-400/10 border-red-400/20",
     "Não Compareceu": "text-orange-400 bg-orange-400/10 border-orange-400/20",
   };

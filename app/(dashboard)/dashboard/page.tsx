@@ -99,6 +99,7 @@ export default function DashboardPage() {
           value={metrics ? String(metrics.atendimentosConcluidos) : "—"}
           description="Total de serviços realizados"
           icon={<CalendarCheck className="w-5 h-5" />}
+          status="Concluído"
           isLoading={carregando.metricas}
         />
         <MetricCard
@@ -106,6 +107,7 @@ export default function DashboardPage() {
           value={metrics ? String(metrics.agendamentosPendentes) : "—"}
           description="Agendados + Confirmados"
           icon={<Clock className="w-5 h-5" />}
+          status="Agendado"
           isLoading={carregando.metricas}
         />
       </div>
